@@ -9,13 +9,13 @@ This directory contains all generated reports, visualizations, and metrics from 
 | Model | ROC-AUC | Accuracy |
 |-------|:-------:|:--------:|
 | Logistic Regression | 0.8417 | 0.7395 |
+| MLP Neural Network | 0.8411 | 0.7722 |
 | Random Forest | 0.8407 | 0.7658 |
 | CatBoost | 0.8403 | 0.7388 |
-| Voting Ensemble | 0.8401 | 0.7963 |
 | LightGBM | 0.8357 | 0.7630 |
+| Voting Ensemble | 0.8332 | 0.7587 |
 | XGBoost | 0.8209 | 0.7672 |
 | SVM | 0.7962 | 0.7417 |
-| MLP | 0.7767 | 0.7828 |
 | Decision Tree | 0.7573 | 0.7040 |
 
 *Last updated: December 2024*

@@ -33,13 +33,13 @@ This folder contains numerical performance metrics exported from model training 
 ```csv
 model_name,accuracy,precision,recall,f1_score,roc_auc,training_time
 Logistic Regression,0.7395,0.5060,0.7914,0.6173,0.8417,0.50
+MLP Neural Network,0.7722,0.5528,0.6310,0.5892,0.8411,3.20
 Random Forest,0.7658,0.5423,0.7540,0.6309,0.8407,2.10
 CatBoost,0.7388,0.5051,0.8021,0.6198,0.8403,3.20
-Voting Ensemble,0.7963,0.6246,0.5829,0.6030,0.8401,5.80
 LightGBM,0.7630,0.5386,0.7460,0.6256,0.8357,1.50
+Voting Ensemble,0.7587,0.5351,0.7273,0.6168,0.8332,4.80
 XGBoost,0.7672,0.5477,0.7059,0.6168,0.8209,2.30
 SVM,0.7417,0.5086,0.7914,0.6192,0.7962,4.50
-MLP Neural Network,0.7828,0.6104,0.5027,0.5513,0.7767,8.20
 Decision Tree,0.7040,0.4634,0.7273,0.5661,0.7573,0.30
 ```
 
