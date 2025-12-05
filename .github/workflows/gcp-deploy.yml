@@ -1,15 +1,11 @@
 name: Deploy Backend to Google Cloud Run
 
 on:
-  push:
+  # Trigger after CI workflow completes successfully
+  workflow_run:
+    workflows: ["CI/CD Pipeline"]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'src/**'
-      - 'deployment/**'
-      - 'models/**'
-      - 'Dockerfile.api'
-      - 'requirements.txt'
-      - '.github/workflows/gcp-deploy.yml'
   workflow_dispatch:
 
 env:
@@ -23,8 +19,8 @@ jobs:
   deploy:
     name: Deploy to Cloud Run
     runs-on: ubuntu-latest
-    # Wait for CI to build the image first
-    needs: []
+    # Only run if CI workflow succeeded
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
     
     steps:
       - name: Checkout code
