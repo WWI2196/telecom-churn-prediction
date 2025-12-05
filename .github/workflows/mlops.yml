@@ -18,7 +18,8 @@ on:
 env:
   PYTHON_VERSION: "3.10"
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  # Image name must be lowercase for Docker
+  IMAGE_NAME: wwi2196/telecom-churn-prediction
 
 jobs:
   # ============================================================

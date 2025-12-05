@@ -259,7 +259,7 @@ def train_baseline_models(
     logger.info("\nBaseline Model Comparison:")
     logger.info(comparison.to_string())
 
-    return baseline.model_results
+    return baseline.results
 
 
 def train_advanced_models(

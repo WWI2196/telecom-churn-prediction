@@ -9,8 +9,9 @@ on:
 env:
   PYTHON_VERSION: "3.10"
   REGISTRY: ghcr.io
-  API_IMAGE_NAME: ${{ github.repository }}-api
-  DASHBOARD_IMAGE_NAME: ${{ github.repository }}-dashboard
+  # Image names must be lowercase for Docker
+  API_IMAGE_NAME: wwi2196/telecom-churn-prediction-api
+  DASHBOARD_IMAGE_NAME: wwi2196/telecom-churn-prediction-dashboard
 
 jobs:
   # ============================================================
