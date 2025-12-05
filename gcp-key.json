@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "churn-prediction-480308",
+  "private_key_id": "630a5c026a21d86a573fe9aceeb2172d057a146d",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQClTyTPlw2rHj/r\nF1oc1iLgzqGXDJk1/7IDAeDgMyiYQLSKJUQ2yszq6x/1Lbu7upfv575oP+eVzHkG\n+92TyXb1pH8x3oMeCid8FSAcQ7t0XybOerqw0ZH9iFYUyW8rBL7anR45EjqrVnH3\nxE9jkugE8t/V8sqBpBVDoPT6gkaqhprZcUDQ5fsataiLnFBY2yZmVMpl/B5lkYNO\nGC4Ctz1BdNfHAoJpNj7R48iZsJHywQbtbdo8qqKqNMiXabebnEfilzqUqIz5qfgP\nEDrcDObnI3RoxfuLN9NXa98/cLKTUujfqklRxwjhkIDPCkpM+23I8vb9pX8rSbDp\n6eE7rHrPAgMBAAECggEAGedQd90OLcHEN1UF8F3Xwk1uwcoeGfmSzejV8ZvioRUG\nlV0olsNpn+gvLk63y799/oBcdF6LLgyH7IG8I2Pe6bgYnFpnRmZF8KooyXUNozsj\nzBgsN/fm/gkGoCQ+cMnCFGSpbzz9h4q4uh//ZrWG+PuL+q0ccXsiP+IxcS3H4AGN\nteY1XWCdVY9HeJgXFBqYgRmBpSH9jrOEN1mnB1GhkNYppQIrvbovmuJboYGd8PAa\nEwvpBfPudEBFSqhsKrttqZnWAPDxOrDbxAXvS0DCAKcn9+VCawm0RY2cRt36HhsI\nU4jd/ppZzEdVW3/+rWWmlsZsDBd747AxwFe5yJYEBQKBgQDpgTS+S5iUNaLIU0a9\nFF6MJSqoW1+y6X+Bb1u6PBZgnwSx3OrukQ0gxoC1Mi2f+BKE06uHfNQ1GwF4LqOk\nCFs2oFlz6oG4ssL46403z2UOc+0m0MkmsHXI5LDNW9KDr4VUtr+o2TFgiCULgG4G\nhygdGsa+7RrnJe/NqJpO+R8pvQKBgQC1PBHNIO31h5C2ayx9Q3kI/j6eKvoVMOKV\nX5sNL0XdSJD3bnpTBWtn1IVgaTAfZaKOCZsiZ5FqppPVwH2dVkPWSlfPmDE4UqqP\nMG6ZrF6GfQeloFU4D7Ce6f14aCec1WQMBnxhlyaBW79NAJnxJqabV5WbelX4jQ7e\nKzmbQFNxewKBgCUob3k81Gn5Yw8X2XDrVeRdYb1q1P7Gk4jIbMNlHnZ/t6KKMkSG\nhp1JmV+8PXBwbJoAiRJFdguBYal7WoUW41T9DV8Z2UzH/ajY6x8PfNhg8EM2BFyI\nxiWS5uO3EffsrX3+mt9GuMnQwHxlEp0tUt/Wy/vEBXz1F4UVqICaui/NAoGACwGW\n4yo4yUxuUWW40fKjCxTFoL1jap4JZKDlvas9Ru79PsmKzDfsCeYyI2S/82gsswuK\nTFCV2DA9kiGaf0+Z1w20v3qyooUCrqd2UAbTxr8ZE8nk4v6w7zWumv1YSoH7DW/n\nZdXUFM8JkxeSQb7jJ1PuVf7b8bg/Sua9HNyPNLkCgYB/lwwBalqehvQeDMz9Z6Uq\nznSdNJaPjQbLKtPS14dmEf1RgE2GNHM7+u8wVhjLy+lu/ud/ghpMmI1xNXCH9RVr\ns2sRm1VHxkl4Mtzw0AvoiDhYrmdvYq/Q2YNRxGRw9tm3etoxVQNBJGWTqPe/3tZM\nqLKahWEH+HJExiSYZJ11bw==\n-----END PRIVATE KEY-----\n",
+  "client_email": "github-actions@churn-prediction-480308.iam.gserviceaccount.com",
+  "client_id": "100002499089891822418",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/github-actions%40churn-prediction-480308.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

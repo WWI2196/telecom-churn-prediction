@@ -87,4 +87,4 @@ htmlcov/
 .docker/
 
 scripts
-scripts/*.sh
+scripts/*.shgcp-key.json

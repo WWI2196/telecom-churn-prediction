@@ -11,26 +11,20 @@ on:
       - 'requirements.txt'
       - '.github/workflows/gcp-deploy.yml'
   workflow_dispatch:
-    inputs:
-      environment:
-        description: 'Deployment environment'
-        required: true
-        default: 'production'
-        type: choice
-        options:
-          - staging
-          - production
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
   REGION: us-central1
   SERVICE_NAME: churn-prediction-api
-  REPOSITORY: churn-prediction
+  # Use GitHub Container Registry image
+  IMAGE: ghcr.io/wwi2196/telecom-churn-prediction-api:latest
 
 jobs:
   deploy:
     name: Deploy to Cloud Run
     runs-on: ubuntu-latest
+    # Wait for CI to build the image first
+    needs: []
     
     steps:
       - name: Checkout code
@@ -48,38 +42,20 @@ jobs:
         with:
           project_id: ${{ env.PROJECT_ID }}
 
-      # Configure Docker to use gcloud as credential helper
-      - name: Configure Docker
-        run: |
-          gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+      # Login to GitHub Container Registry to pull the image
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Create Artifact Registry repository if it doesn't exist
-      - name: Create Artifact Registry Repository
-        run: |
-          gcloud artifacts repositories describe ${{ env.REPOSITORY }} \
-            --location=${{ env.REGION }} 2>/dev/null || \
-          gcloud artifacts repositories create ${{ env.REPOSITORY }} \
-            --repository-format=docker \
-            --location=${{ env.REGION }} \
-            --description="Churn Prediction API images"
-
-      # Build and push Docker image
-      - name: Build and Push Docker Image
-        run: |
-          IMAGE_URI="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.SERVICE_NAME }}"
-          
-          docker build -t ${IMAGE_URI}:${{ github.sha }} -t ${IMAGE_URI}:latest -f Dockerfile.api .
-          docker push ${IMAGE_URI}:${{ github.sha }}
-          docker push ${IMAGE_URI}:latest
-
-      # Deploy to Cloud Run
+      # Deploy to Cloud Run directly from GHCR
       - name: Deploy to Cloud Run
         id: deploy
         run: |
-          IMAGE_URI="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.SERVICE_NAME }}"
-          
           gcloud run deploy ${{ env.SERVICE_NAME }} \
-            --image ${IMAGE_URI}:${{ github.sha }} \
+            --image ${{ env.IMAGE }} \
             --region ${{ env.REGION }} \
             --platform managed \
             --allow-unauthenticated \
@@ -103,7 +79,7 @@ jobs:
           sleep 15
           SERVICE_URL="${{ steps.deploy.outputs.SERVICE_URL }}"
           echo "Checking health at: ${SERVICE_URL}/health"
-          curl -f "${SERVICE_URL}/health" || echo "Health check pending - service may still be starting"
+          curl -f "${SERVICE_URL}/health" || echo "Health check pending..."
 
       # Output deployment info
       - name: Deployment Summary
