@@ -1,0 +1,61 @@
+# Prometheus Configuration for Churn Prediction Model
+# This configuration scrapes metrics from the FastAPI application
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'churn-prediction'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093
+
+# Rule files for alerts
+rule_files:
+  - "alerts/*.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # FastAPI Application Metrics
+  - job_name: 'churn-api'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['churn-api:8000']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        regex: '([^:]+):\d+'
+        replacement: '${1}'
+
+  # Streamlit Dashboard Metrics (if enabled)
+  - job_name: 'churn-dashboard'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['churn-dashboard:8501']
+    scrape_interval: 30s
+
+  # Node Exporter for system metrics
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Docker container metrics
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # ML Model specific metrics endpoint
+  - job_name: 'ml-model'
+    metrics_path: '/model/metrics'
+    static_configs:
+      - targets: ['churn-api:8000']
+    scrape_interval: 60s
