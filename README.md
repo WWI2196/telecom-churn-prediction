@@ -1,41 +1,111 @@
 # Telco Customer Churn Prediction
 
-<!-- GitHub Actions Badges -->
-[![CI/CD Pipeline](https://github.com/username/telco-churn-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/username/telco-churn-prediction/actions/workflows/ci.yml)
-[![MLOps Pipeline](https://github.com/username/telco-churn-prediction/actions/workflows/mlops.yml/badge.svg)](https://github.com/username/telco-churn-prediction/actions/workflows/mlops.yml)
-[![Frontend CI/CD](https://github.com/username/telco-churn-prediction/actions/workflows/frontend.yml/badge.svg)](https://github.com/username/telco-churn-prediction/actions/workflows/frontend.yml)
+[![CI/CD Pipeline](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/ci.yml)
+[![MLOps Pipeline](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/mlops.yml/badge.svg)](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/mlops.yml)
+[![Frontend CI/CD](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/frontend.yml/badge.svg)](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/frontend.yml)
 
-<!-- Technology Badges -->
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg)](https://fastapi.tiangolo.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-<!-- Deployment Badges -->
-[![Vercel](https://img.shields.io/badge/Vercel-Deployed-black.svg)](https://vercel.com)
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://churn-predictor.streamlit.app)
-
-<p align="center">
-  <img src="https://img.icons8.com/fluency/96/combo-chart.png" alt="Churn Prediction" width="120"/>
-</p>
-
-<p align="center">
-  <b>An end-to-end machine learning pipeline for predicting customer churn</b><br>
-  <i>Built with scikit-learn, XGBoost, LightGBM, CatBoost, FastAPI, and Streamlit</i>
-</p>
+An end-to-end machine learning pipeline for predicting customer churn, built with scikit-learn, XGBoost, LightGBM, CatBoost, FastAPI, Next.js, and deployed on Google Cloud Run and Vercel.
 
 ---
 
-## Latest Model Results
+## Table of Contents
 
-> **Best Model: Logistic Regression** with ROC-AUC of **84.17%**
+- [Live Deployments](#live-deployments)
+- [System Architecture](#system-architecture)
+- [Model Performance](#model-performance)
+- [Quick Start](#quick-start)
+- [Project Structure](#project-structure)
+- [CI/CD Pipeline](#cicd-pipeline)
+- [MLOps Pipeline](#mlops-pipeline)
+- [API Documentation](#api-documentation)
+- [Docker Deployment](#docker-deployment)
+- [Monitoring](#monitoring)
+- [Documentation](#documentation)
+- [License](#license)
 
-### Comprehensive Model Comparison (Test Set)
+---
+
+## Live Deployments
+
+| Service | URL | Description |
+|---------|-----|-------------|
+| **API (Cloud Run)** | https://churn-prediction-api-297629456314.us-central1.run.app | FastAPI prediction service |
+| **Frontend (Vercel)** | Deployed via Vercel | Next.js dashboard |
+| **API Documentation** | https://churn-prediction-api-297629456314.us-central1.run.app/docs | Interactive Swagger UI |
+| **Health Check** | https://churn-prediction-api-297629456314.us-central1.run.app/health | Service health status |
+
+---
+
+## System Architecture
+
+### High-Level Architecture
+
+```mermaid
+graph TB
+    subgraph "Data Layer"
+        A[IBM Telco Dataset] --> B[Data Loader]
+        B --> C[Data Cleaner]
+        C --> D[Feature Engineer]
+    end
+
+    subgraph "ML Pipeline"
+        D --> E[Data Splitter]
+        E --> F[Model Training]
+        F --> G[Model Evaluation]
+        G --> H[Best Model Selection]
+    end
+
+    subgraph "Deployment"
+        H --> I[Docker Container]
+        I --> J[Google Artifact Registry]
+        J --> K[Google Cloud Run]
+    end
+
+    subgraph "Frontend"
+        L[Next.js App] --> M[Vercel]
+        M --> K
+    end
+
+    subgraph "CI/CD"
+        N[GitHub Actions] --> I
+        N --> L
+    end
+```
+
+### Request Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend as Frontend (Vercel)
+    participant API as API (Cloud Run)
+    participant Model as ML Model
+
+    User->>Frontend: Enter customer data
+    Frontend->>API: POST /predict
+    API->>Model: Load and predict
+    Model-->>API: Prediction result
+    API-->>Frontend: JSON response
+    Frontend-->>User: Display churn probability
+```
+
+---
+
+## Model Performance
+
+### Best Model: Logistic Regression (ROC-AUC: 84.17%)
+
+### Model Comparison
 
 | Rank | Model | ROC-AUC | F1-Score | Recall | Precision | Accuracy |
 |:----:|-------|:-------:|:--------:|:------:|:---------:|:--------:|
-| 1 | **Logistic Regression** | **0.8417** | 0.6173 | 0.7914 | 0.5060 | 0.7395 |
+| 1 | Logistic Regression | 0.8417 | 0.6173 | 0.7914 | 0.5060 | 0.7395 |
 | 2 | MLP Neural Network | 0.8411 | 0.5892 | 0.6310 | 0.5528 | 0.7722 |
 | 3 | Random Forest | 0.8407 | 0.6309 | 0.7540 | 0.5423 | 0.7658 |
 | 4 | CatBoost | 0.8403 | 0.6198 | 0.8021 | 0.5051 | 0.7388 |
@@ -45,32 +115,48 @@
 | 8 | SVM | 0.7962 | 0.6192 | 0.7914 | 0.5086 | 0.7417 |
 | 9 | Decision Tree | 0.7573 | 0.5661 | 0.7273 | 0.4634 | 0.7040 |
 
-*Last updated: December 2024*
+### Model Performance Visualization
 
-### Key Insights
+```mermaid
+xychart-beta
+    title "Model ROC-AUC Comparison"
+    x-axis ["LR", "MLP", "RF", "CatBoost", "LGBM", "Voting", "XGB", "SVM", "DT"]
+    y-axis "ROC-AUC Score" 0.70 --> 0.90
+    bar [0.8417, 0.8411, 0.8407, 0.8403, 0.8357, 0.8332, 0.8209, 0.7962, 0.7573]
+```
 
- **Top Churn Predictors** (SHAP Feature Importance):
-1. `contract_tenure_interaction` (0.61) - Contract type × tenure interaction
-2. `tenure_to_charge_ratio` (0.24) - Value-for-money indicator
-3. `InternetService_Fiber optic` (0.23) - Fiber optic customers churn more
-4. `MonthlyCharges` (0.21) - Higher charges correlate with churn
-5. `PaymentMethod_Electronic check` (0.15) - E-check users at higher risk
+### Top Churn Predictors (SHAP Feature Importance)
 
- **Business Metrics**:
-- Dataset: 7,043 customers (IBM Telco dataset)
-- Churn Rate: 26.5%
-- Model can identify **80%+ of churners** (high recall)
+```mermaid
+xychart-beta
+    title "SHAP Feature Importance"
+    x-axis ["Contract-Tenure", "Tenure-Charge", "Fiber Optic", "Monthly Charges", "E-Check"]
+    y-axis "Importance Score" 0 --> 0.70
+    bar [0.61, 0.24, 0.23, 0.21, 0.15]
+```
+
+### Business Metrics
+
+- **Dataset**: 7,043 customers (IBM Telco dataset)
+- **Churn Rate**: 26.5%
+- **Model Recall**: 80%+ (identifies 4 out of 5 churners)
 
 ---
 
 ## Quick Start
 
-### 1. Installation
+### Prerequisites
+
+- Python 3.10+
+- Node.js 18+ (for frontend)
+- Docker (optional)
+
+### Installation
 
 ```bash
 # Clone repository
-git clone https://github.com/your-username/telco-churn-prediction.git
-cd telco-churn-prediction
+git clone https://github.com/WWI2196/telecom-churn-prediction.git
+cd telecom-churn-prediction
 
 # Create virtual environment
 python -m venv venv
@@ -80,7 +166,7 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Train Models
+### Train Models
 
 ```bash
 # Run the full training pipeline
@@ -90,18 +176,23 @@ python src/train_pipeline.py
 python src/compare_all_models.py
 ```
 
-### 3. Launch Dashboard
-
-```bash
-# Start the modern UI dashboard
-streamlit run ui/app.py
-```
-
-### 4. Start API Server
+### Start API Server
 
 ```bash
 # Launch FastAPI server
-uvicorn deployment.fastapi_app.main:app --reload --port 8000
+uvicorn src.api.main:app --reload --port 8000
+
+# Access API docs at http://localhost:8000/docs
+```
+
+### Run Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+
+# Access dashboard at http://localhost:3000
 ```
 
 ---
@@ -109,238 +200,317 @@ uvicorn deployment.fastapi_app.main:app --reload --port 8000
 ## Project Structure
 
 ```
-telco-churn-prediction/
-│
-├──  data/
-│   ├── raw/                    # Original Telco dataset
-│   ├── processed/              # Cleaned & engineered features
-│   └── interim/                # Intermediate processing files
-│
-├──  models/
-│   ├── baseline/               # Logistic Regression, Decision Tree, RF
-│   ├── advanced/               # XGBoost, LightGBM, CatBoost
-│   └── best_model/             # Production-ready model
-│
-├──  reports/
-│   ├── figures/                # Visualizations (ROC curves, SHAP plots)
-│   │   ├── comparison/         # Model comparison charts
-│   │   ├── evaluation/         # Confusion matrices, PR curves
-│   │   ├── interpretation/     # SHAP summary & dependence plots
-│   │   └── performance/        # Performance dashboards
-│   └── metrics/                # CSV/JSON metrics files
-│
-├──  src/
-│   ├── data/                   # DataLoader, DataCleaner
-│   ├── features/               # FeatureEngineer, transformations
-│   ├── models/                 # All model classes
-│   │   ├── baseline_models.py
-│   │   ├── advanced_models.py
-│   │   ├── extended_models.py  # SVM, MLP, Ensembles, Survival
-│   │   └── model_selection.py
-│   ├── visualization/          # Plotting utilities
-│   ├── utils/                  # Logger, config, helpers
-│   ├── train_pipeline.py       # Main training orchestrator
-│   └── compare_all_models.py   # Comprehensive comparison
-│
-├──  ui/
-│   ├── app.py                  # Modern Streamlit dashboard
-│   ├── .streamlit/config.toml  # Theme configuration
-│   └── requirements.txt
-│
-├──  deployment/
-│   ├── fastapi_app/            # REST API
-│   ├── streamlit_app/          # Legacy Streamlit app
-│   ├── docker/                 # Docker configurations
-│   └── monitoring/             # Grafana & Prometheus configs
-│       ├── grafana/
-│       │   ├── dashboards/     # Pre-configured dashboards
-│       │   └── provisioning/   # Auto-provisioning configs
-│       └── prometheus/
-│           ├── prometheus.yml  # Scrape configuration
-│           └── alerts/         # Alert rules
-│
-├──  notebooks/
-│   └── 01_exploratory_data_analysis.ipynb
-│
-├──  tests/
-│   └── test_*.py               # Unit tests
-│
-├──  config/
+telecom-churn-prediction/
+├── .github/workflows/          # CI/CD pipelines
+│   ├── ci.yml                  # Main CI/CD pipeline
+│   ├── mlops.yml               # MLOps pipeline
+│   └── frontend.yml            # Frontend deployment
+├── config/
 │   └── config.yaml             # Central configuration
-│
-├──  frontend/                  # Next.js Dashboard
+├── data/
+│   ├── raw/                    # Original dataset
+│   ├── processed/              # Cleaned data
+│   └── interim/                # Intermediate files
+├── docs/                       # Documentation
+│   ├── CI_CD_SETUP.md          # CI/CD guide
+│   ├── MLOPS_PIPELINE.md       # MLOps documentation
+│   ├── CONVERGENCE_GUIDE.md    # ML convergence guide
+│   └── FEATURE_SELECTION_GUIDE.md
+├── frontend/                   # Next.js dashboard
 │   ├── src/
 │   │   ├── app/                # App router pages
 │   │   ├── components/         # UI components
-│   │   └── lib/                # Utilities
-│   ├── vercel.json             # Vercel deployment config
+│   │   └── lib/                # Utilities and API client
 │   └── package.json
-│
-├──  .github/
-│   └── workflows/
-│       ├── ci.yml              # CI pipeline
-│       ├── mlops.yml           # Full MLOps pipeline
-│       ├── frontend.yml        # Frontend CI/CD + Vercel
-│       └── deploy.yml          # Unified deployment
-│
-├──  docs/
-│   └── CI_CD_SETUP.md          # Complete CI/CD documentation
-│
-├──  Docker files
-│   ├── Dockerfile.api
-│   ├── Dockerfile.streamlit
-│   ├── docker-compose.yml
-│   └── docker-compose.monitoring.yml  # Full MLOps stack
-│
-└──  requirements.txt
+├── models/
+│   ├── baseline/               # Classic ML models
+│   ├── advanced/               # Boosting and DL models
+│   └── best_model/             # Production model
+├── reports/
+│   ├── figures/                # Visualizations
+│   └── metrics/                # Performance metrics
+├── src/
+│   ├── api/                    # FastAPI application
+│   ├── data/                   # Data processing
+│   ├── features/               # Feature engineering
+│   ├── models/                 # Model classes
+│   ├── visualization/          # Plotting utilities
+│   └── train_pipeline.py       # Training orchestrator
+├── tests/                      # Unit tests
+├── Dockerfile.api              # API container
+├── Dockerfile.streamlit        # Dashboard container
+├── docker-compose.yml          # Local development
+└── requirements.txt
 ```
 
 ---
 
-## 🚀 CI/CD Pipeline
+## CI/CD Pipeline
 
-### Automated Workflows
+### Pipeline Overview
 
-| Workflow | Purpose | Trigger |
-|----------|---------|---------|
-| **CI** | Lint, test, build Docker | Push, PR |
-| **MLOps** | Train, validate, deploy models | Push, weekly schedule, manual |
-| **Frontend** | Build, deploy to Vercel | Push to `frontend/**` |
-| **Deploy** | Unified multi-service deployment | Manual |
-
-### Setup Guide
-
-1. **Fork/Clone** the repository
-2. **Add secrets** in GitHub Settings → Secrets:
-   - `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (for frontend)
-   - Optional: `GCP_SA_KEY` (for Cloud Run) or `RAILWAY_TOKEN`
-3. **Push to main** - workflows run automatically
-
-📖 **Full documentation:** [docs/CI_CD_SETUP.md](docs/CI_CD_SETUP.md)
-
----
-
-##  Model Architecture
-
-### Models Implemented
-
-| Category | Models | Best For |
-|----------|--------|----------|
-| **Classic ML** | Logistic Regression, Decision Tree, Random Forest, SVM | Interpretability, baseline |
-| **Gradient Boosting** | XGBoost, LightGBM, CatBoost | High accuracy, production |
-| **Deep Learning** | MLP Neural Network | Complex patterns, large data |
-| **Ensembles** | Stacking, Voting | Maximum accuracy |
-| **Survival Analysis** | Cox Proportional Hazards | Time-to-churn modeling |
-
-### Pipeline Flow
-
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Raw Data  │ ──▶ │   Cleaning  │ ──▶ │  Features   │ ──▶ │   Split     │
-│   (7,043)   │     │   & EDA     │     │  Engineering│     │ Train/Val/Test│
-└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
-                                                                   │
-       ┌───────────────────────────────────────────────────────────┘
-       ▼
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Train     │ ──▶ │  Optimize   │ ──▶ │  Evaluate   │ ──▶ │   Deploy    │
-│   Models    │     │  (Optuna)   │     │  & Explain  │     │   API/UI    │
-└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
+```mermaid
+flowchart LR
+    subgraph "CI/CD Pipeline"
+        A[Push to Main] --> B[Lint]
+        B --> C[Test]
+        C --> D[Security Scan]
+        D --> E[Build Docker]
+        E --> F[Trivy Scan]
+        F --> G[Push to GHCR]
+        G --> H[Push to Artifact Registry]
+        H --> I[Deploy to Cloud Run]
+    end
 ```
 
+### Detailed Pipeline Stages
+
+```mermaid
+flowchart TB
+    subgraph "Stage 1: Code Quality"
+        A1[Flake8 Linting]
+        A2[Black Formatting]
+        A3[isort Import Sorting]
+    end
+
+    subgraph "Stage 2: Testing"
+        B1[Unit Tests]
+        B2[Coverage Report]
+        B3[Upload to Codecov]
+    end
+
+    subgraph "Stage 3: Security"
+        C1[pip-audit]
+        C2[Dependency Check]
+    end
+
+    subgraph "Stage 4: Build"
+        D1[Build API Image]
+        D2[Build Dashboard Image]
+        D3[Save Artifacts]
+    end
+
+    subgraph "Stage 5: Container Security"
+        E1[Trivy Container Scan]
+        E2[Trivy IaC Scan]
+        E3[SARIF Upload]
+    end
+
+    subgraph "Stage 6: Push"
+        F1[Push to GHCR]
+        F2[Tag with SHA]
+    end
+
+    subgraph "Stage 7: Deploy"
+        G1[Push to Artifact Registry]
+        G2[Deploy to Cloud Run]
+        G3[Health Check]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    B1 --> C1
+    C1 --> D1
+    D1 --> E1
+    E1 --> F1
+    F1 --> G1
+```
+
+### Workflow Files
+
+| Workflow | File | Trigger | Purpose |
+|----------|------|---------|---------|
+| CI/CD Pipeline | `ci.yml` | Push to main/develop | Build, test, deploy API |
+| MLOps Pipeline | `mlops.yml` | Push, weekly schedule | Train and validate models |
+| Frontend CI/CD | `frontend.yml` | Changes to frontend/ | Deploy to Vercel |
+
+### GitHub Secrets Required
+
+| Secret | Description |
+|--------|-------------|
+| `GCP_PROJECT_ID` | Google Cloud project ID |
+| `GCP_SA_KEY` | Service account JSON key |
+| `VERCEL_TOKEN` | Vercel deployment token |
+| `VERCEL_ORG_ID` | Vercel organization ID |
+| `VERCEL_PROJECT_ID` | Vercel project ID |
+
+### GitHub Variables
+
+| Variable | Description |
+|----------|-------------|
+| `API_URL` | Production API URL for frontend |
+
 ---
 
-##  Dashboard Features
+## MLOps Pipeline
 
-<table>
-<tr>
-<td width="50%">
+### Pipeline Overview
 
-###  Dashboard Home
-- Real-time KPI metrics
-- Churn risk distribution
-- Monthly trend analysis
-- Recent predictions table
+```mermaid
+flowchart TB
+    subgraph "Data Ingestion"
+        A[Download Dataset] --> B[Data Validation]
+        B --> C[Data Cleaning]
+    end
 
-</td>
-<td width="50%">
+    subgraph "Feature Engineering"
+        C --> D[Feature Creation]
+        D --> E[Feature Selection]
+        E --> F[Data Splitting]
+    end
 
-###  Prediction Engine
-- Single customer prediction
-- Probability gauge charts
-- Risk level classification
-- Actionable recommendations
+    subgraph "Model Training"
+        F --> G[Baseline Models]
+        F --> H[Advanced Models]
+        G --> I[Model Evaluation]
+        H --> I
+    end
 
-</td>
-</tr>
-<tr>
-<td>
+    subgraph "Model Selection"
+        I --> J{ROC-AUC >= 0.75?}
+        J -->|Yes| K[Save Best Model]
+        J -->|No| L[Training Failed]
+    end
 
-###  Analytics
-- Segment analysis
-- Contract type breakdown
-- Cohort analysis
-- Trend monitoring
+    subgraph "Deployment"
+        K --> M[Build Container]
+        M --> N[Deploy to Cloud Run]
+    end
 
-</td>
-<td>
+    subgraph "Monitoring"
+        N --> O[Performance Tracking]
+        O --> P[Drift Detection]
+        P -->|Drift Detected| A
+    end
+```
 
-###  Model Performance
-- ROC/PR curves
-- Confusion matrix
-- SHAP feature importance
-- Model comparison
+### Training Pipeline Detail
 
-</td>
-</tr>
-</table>
+```mermaid
+flowchart LR
+    subgraph "Data Processing"
+        A[Raw Data<br/>7,043 rows] --> B[Clean Data<br/>Remove nulls]
+        B --> C[Engineer Features<br/>+15 new features]
+    end
+
+    subgraph "Splitting"
+        C --> D[Train Set<br/>60%]
+        C --> E[Validation Set<br/>20%]
+        C --> F[Test Set<br/>20%]
+    end
+
+    subgraph "Training"
+        D --> G[Train 9 Models]
+        E --> H[Hyperparameter Tuning]
+        G --> H
+    end
+
+    subgraph "Evaluation"
+        H --> I[Evaluate on Test]
+        F --> I
+        I --> J[Select Best Model]
+    end
+```
+
+### Model Training Workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> DataIngestion
+    DataIngestion --> DataValidation
+    DataValidation --> DataCleaning
+    DataCleaning --> FeatureEngineering
+    FeatureEngineering --> DataSplitting
+    DataSplitting --> ModelTraining
+    ModelTraining --> ModelEvaluation
+    ModelEvaluation --> ThresholdCheck
+    ThresholdCheck --> ModelDeployment: Pass
+    ThresholdCheck --> TrainingFailed: Fail
+    ModelDeployment --> Monitoring
+    Monitoring --> [*]
+    TrainingFailed --> [*]
+```
 
 ---
 
-##  API Usage
+## API Documentation
 
 ### Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/health` | Health check |
-| POST | `/predict` | Single prediction |
+| GET | `/health` | Health check and model status |
+| POST | `/predict` | Single customer prediction |
 | POST | `/predict/batch` | Batch predictions |
-| GET | `/model/info` | Model metadata |
+| GET | `/docs` | Interactive API documentation |
+
+### Request/Response Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant FastAPI
+    participant Validator
+    participant Model
+    participant Response
+
+    Client->>FastAPI: POST /predict
+    FastAPI->>Validator: Validate input
+    Validator-->>FastAPI: Valid
+    FastAPI->>Model: Load model
+    Model->>Model: Preprocess features
+    Model->>Model: Generate prediction
+    Model-->>FastAPI: Prediction result
+    FastAPI->>Response: Format JSON
+    Response-->>Client: Return prediction
+```
 
 ### Example Request
 
-```python
-import requests
-
-customer = {
+```bash
+curl -X POST "https://churn-prediction-api-297629456314.us-central1.run.app/predict" \
+  -H "Content-Type: application/json" \
+  -d '{
     "tenure": 12,
     "MonthlyCharges": 75.50,
     "TotalCharges": 906.0,
     "Contract": "Month-to-month",
     "InternetService": "Fiber optic",
-    "PaymentMethod": "Electronic check"
-    # ... other features
+    "PaymentMethod": "Electronic check",
+    "gender": "Male",
+    "SeniorCitizen": 0,
+    "Partner": "No",
+    "Dependents": "No",
+    "PhoneService": "Yes",
+    "MultipleLines": "No",
+    "OnlineSecurity": "No",
+    "OnlineBackup": "No",
+    "DeviceProtection": "No",
+    "TechSupport": "No",
+    "StreamingTV": "No",
+    "StreamingMovies": "No",
+    "PaperlessBilling": "Yes"
+  }'
+```
+
+### Example Response
+
+```json
+{
+  "customer_id": "CUST-001",
+  "churn_probability": 0.72,
+  "churn_prediction": "Yes",
+  "risk_level": "High",
+  "confidence": "85%"
 }
-
-response = requests.post(
-    "http://localhost:8000/predict",
-    json=customer
-)
-
-print(response.json())
-# {
-#     "customer_id": "CUST-001",
-#     "churn_probability": 0.72,
-#     "churn_prediction": "Yes",
-#     "risk_level": "High",
-#     "top_factors": ["Month-to-month contract", "Electronic check payment"]
-# }
 ```
 
 ---
 
-##  Docker Deployment
+## Docker Deployment
+
+### Local Development
 
 ```bash
 # Build and run all services
@@ -349,63 +519,129 @@ docker-compose up -d
 # Services available:
 # - API:       http://localhost:8000
 # - Dashboard: http://localhost:8501
-# - Docs:      http://localhost:8000/docs
 ```
 
-### Full MLOps Stack with Monitoring
+### Container Architecture
+
+```mermaid
+graph TB
+    subgraph "Docker Compose Stack"
+        A[docker-compose.yml]
+        
+        subgraph "API Container"
+            B[FastAPI]
+            C[Uvicorn]
+            D[ML Model]
+        end
+        
+        subgraph "Dashboard Container"
+            E[Streamlit]
+            F[Visualization]
+        end
+        
+        subgraph "Monitoring Stack"
+            G[Prometheus]
+            H[Grafana]
+        end
+    end
+    
+    A --> B
+    A --> E
+    A --> G
+    B --> D
+    G --> B
+    H --> G
+```
+
+### Production Deployment
 
 ```bash
-# Launch complete stack (API, Dashboard, Prometheus, Grafana)
+# Full MLOps stack with monitoring
 docker-compose -f docker-compose.monitoring.yml up -d
 
-# Additional services:
+# Services:
+# - API:        http://localhost:8000
+# - Dashboard:  http://localhost:8501
 # - Prometheus: http://localhost:9090
-# - Grafana:    http://localhost:3000 (admin/admin123)
+# - Grafana:    http://localhost:3000
 ```
 
 ---
 
-##  Monitoring & Observability
+## Monitoring
 
-### Grafana Dashboards
-- **Model Performance**: ROC-AUC, accuracy, precision, recall gauges
-- **Prediction Volume**: Request rates and churn predictions over time
-- **Data Drift**: Feature distribution drift monitoring
-- **API Health**: Latency, error rates, active connections
+### Monitoring Architecture
 
-### Prometheus Alerts
-- Model accuracy degradation
-- High API latency (P95 > 500ms)
-- Data drift detection
-- System resource alerts
-
-### Model Monitoring
-```python
-from src.monitoring import DriftDetector, PerformanceTracker
-
-# Detect data drift
-detector = DriftDetector('data/processed/train.csv')
-report = detector.generate_report(production_data)
-
-# Track performance
-tracker = PerformanceTracker()
-tracker.log_prediction(customer_id, prediction, probability)
-metrics = tracker.calculate_metrics(period_days=7)
+```mermaid
+graph LR
+    subgraph "Application"
+        A[FastAPI] --> B[Metrics Endpoint]
+    end
+    
+    subgraph "Collection"
+        B --> C[Prometheus]
+    end
+    
+    subgraph "Visualization"
+        C --> D[Grafana]
+    end
+    
+    subgraph "Alerting"
+        C --> E[AlertManager]
+        E --> F[Email/Slack]
+    end
 ```
 
+### Metrics Tracked
+
+```mermaid
+mindmap
+  root((Metrics))
+    Model Performance
+      ROC-AUC
+      Precision
+      Recall
+      F1-Score
+    API Health
+      Request Rate
+      Latency P50/P95
+      Error Rate
+      Active Connections
+    Data Quality
+      Feature Drift
+      Prediction Distribution
+      Missing Values
+    Infrastructure
+      CPU Usage
+      Memory Usage
+      Container Health
+```
+
+### Alert Rules
+
+| Alert | Condition | Severity |
+|-------|-----------|----------|
+| Model Accuracy Drop | ROC-AUC < 0.75 | Critical |
+| High API Latency | P95 > 500ms | Warning |
+| Data Drift Detected | PSI > 0.2 | Warning |
+| High Error Rate | > 5% requests | Critical |
+
 ---
 
-##  Visualizations
+## Documentation
 
-### Model Comparison
-![Model Comparison](reports/figures/comparison/model_comparison_roc_auc.png)
-
-### Feature Importance (SHAP)
-![SHAP Summary](reports/figures/interpretation/shap_summary.png)
+| Document | Description |
+|----------|-------------|
+| [CI/CD Setup Guide](docs/CI_CD_SETUP.md) | Complete CI/CD pipeline documentation |
+| [MLOps Pipeline Guide](docs/MLOPS_PIPELINE.md) | ML pipeline architecture and configuration |
+| [Convergence Guide](docs/CONVERGENCE_GUIDE.md) | Understanding model convergence |
+| [Feature Selection Guide](docs/FEATURE_SELECTION_GUIDE.md) | Feature engineering documentation |
+| [Models Guide](models/README.md) | Model comparison and usage |
+| [API Reference](https://churn-prediction-api-297629456314.us-central1.run.app/docs) | Interactive API documentation |
 
 ---
 
-## 🔧 Configuration
+## Configuration
 
 Edit `config/config.yaml` to customize:
 
@@ -423,11 +659,15 @@ splitting:
 optimization:
   n_trials: 100
   cv_folds: 5
+  
+# Thresholds
+thresholds:
+  roc_auc_minimum: 0.75
 ```
 
 ---
 
-##  Testing
+## Testing
 
 ```bash
 # Run all tests
@@ -435,54 +675,20 @@ pytest tests/ -v
 
 # Run with coverage
 pytest tests/ --cov=src --cov-report=html
+
+# Run specific test file
+pytest tests/unit/test_data_loader.py -v
 ```
 
 ---
 
-##  CI/CD & GitOps
-
-### GitHub Actions Pipelines
-
-**CI Pipeline** (`ci.yml`):
-- Code linting (flake8, black, isort)
-- Unit tests with coverage
-- Docker image builds
-- Security scanning
-
-**MLOps Pipeline** (`mlops.yml`):
-- Model training & validation
-- Performance threshold checks
-- Automated deployment (staging → production)
-- Weekly model monitoring
-
-### Workflow Triggers
-```yaml
-# Automatic on push to main/develop
-# Scheduled weekly model checks
-# Manual retraining via workflow_dispatch
-```
-
----
-
-## 📚 Documentation
-
-For detailed technical guides, see:
-
-| Document | Description |
-|----------|-------------|
-| [Feature Selection Guide](docs/FEATURE_SELECTION_GUIDE.md) | **Comprehensive feature selection & engineering justification** |
-| [Convergence Guide](docs/CONVERGENCE_GUIDE.md) | Understanding ML convergence, proper settings, and troubleshooting |
-| [Models Guide](models/README.md) | Comprehensive model documentation and usage |
-| [Reports Guide](reports/README.md) | Visualization and metrics documentation |
-| [Metrics Guide](reports/metrics/README.md) | Performance metrics and comparison data |
-
----
-
-##  References
+## References
 
 - [IBM Telco Customer Churn Dataset](https://www.kaggle.com/blastchar/telco-customer-churn)
 - [SHAP: SHapley Additive exPlanations](https://github.com/slundberg/shap)
 - [Optuna: Hyperparameter Optimization](https://optuna.org/)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [Google Cloud Run](https://cloud.google.com/run)
 
 ---
 
@@ -491,3 +697,11 @@ For detailed technical guides, see:
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
