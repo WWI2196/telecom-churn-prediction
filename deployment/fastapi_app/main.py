@@ -16,12 +16,21 @@ sys.path.insert(0, str(project_root))
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 import uvicorn
 import joblib
 from catboost import CatBoostClassifier
+
+# Rate limiting
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+# Initialize rate limiter
+limiter = Limiter(key_func=get_remote_address)
 
 # Create FastAPI app
 app = FastAPI(
@@ -29,6 +38,10 @@ app = FastAPI(
     description="API for predicting customer churn probability",
     version="1.0.0",
 )
+
+# Rate limiter
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Add CORS middleware
 app.add_middleware(
@@ -351,9 +364,12 @@ async def health_check():
 
 
 @app.post("/predict", response_model=PredictionResponse)
-async def predict(customer: CustomerData):
+@limiter.limit("30/minute")
+async def predict(request: Request, customer: CustomerData):
     """
     Predict churn probability for a single customer.
+    
+    Rate limit: 30 requests per minute per IP address.
     """
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
@@ -379,9 +395,12 @@ async def predict(customer: CustomerData):
 
 
 @app.post("/predict/batch", response_model=BatchPredictionResponse)
-async def predict_batch(request: BatchPredictionRequest):
+@limiter.limit("10/minute")
+async def predict_batch(request: Request, batch_request: BatchPredictionRequest):
     """
     Predict churn probability for multiple customers.
+    
+    Rate limit: 10 requests per minute per IP address.
     """
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
@@ -390,7 +409,7 @@ async def predict_batch(request: BatchPredictionRequest):
         predictions = []
         risk_counts = {"High": 0, "Medium": 0, "Low": 0}
 
-        for customer in request.customers:
+        for customer in batch_request.customers:
             df, customer_id = preprocess_customer(customer)
             proba = model.predict_proba(df)[0, 1]
             prediction = "Yes" if proba >= 0.5 else "No"
