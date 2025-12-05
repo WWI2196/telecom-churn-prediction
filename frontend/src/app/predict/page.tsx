@@ -23,6 +23,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
+import { savePrediction } from "@/lib/prediction-history"
 
 interface PredictionResult {
   customer_id: string
@@ -97,6 +98,9 @@ export default function PredictPage() {
       if (!response.ok) throw new Error("Prediction failed")
       const data = await response.json()
       setResult(data)
+      
+      // Save prediction to history
+      savePrediction(data, formData.Contract)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to get prediction")
     } finally {

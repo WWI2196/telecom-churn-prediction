@@ -1,5 +1,8 @@
 "use client"
 
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import dynamic from "next/dynamic"
 import {
   Users,
   UserX,
@@ -7,6 +10,7 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
+  UserSearch,
 } from "lucide-react"
 import {
   Card,
@@ -18,22 +22,24 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
 import { AppLayout } from "@/components/layout/app-layout"
-import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts"
+import { getPredictionHistory, type PredictionHistory } from "@/lib/prediction-history"
+
+// Dynamically import recharts to avoid SSR issues
+const AreaChart = dynamic(() => import("recharts").then(mod => mod.AreaChart), { ssr: false })
+const Area = dynamic(() => import("recharts").then(mod => mod.Area), { ssr: false })
+const BarChart = dynamic(() => import("recharts").then(mod => mod.BarChart), { ssr: false })
+const Bar = dynamic(() => import("recharts").then(mod => mod.Bar), { ssr: false })
+const XAxis = dynamic(() => import("recharts").then(mod => mod.XAxis), { ssr: false })
+const YAxis = dynamic(() => import("recharts").then(mod => mod.YAxis), { ssr: false })
+const CartesianGrid = dynamic(() => import("recharts").then(mod => mod.CartesianGrid), { ssr: false })
+const ResponsiveContainer = dynamic(() => import("recharts").then(mod => mod.ResponsiveContainer), { ssr: false })
+const Tooltip = dynamic(() => import("recharts").then(mod => mod.Tooltip), { ssr: false })
+const Legend = dynamic(() => import("recharts").then(mod => mod.Legend), { ssr: false })
+const PieChart = dynamic(() => import("recharts").then(mod => mod.PieChart), { ssr: false })
+const Pie = dynamic(() => import("recharts").then(mod => mod.Pie), { ssr: false })
+const Cell = dynamic(() => import("recharts").then(mod => mod.Cell), { ssr: false })
 
 const monthlyData = [
   { month: "Jan", churn: 145, retained: 1200 },
@@ -58,15 +64,29 @@ const riskDistribution = [
   { risk: "High", count: 840, percentage: 12 },
 ]
 
-const recentPredictions = [
-  { id: "CUS-001", name: "John Smith", risk: "High", probability: 0.85, contract: "Month-to-month" },
-  { id: "CUS-002", name: "Sarah Johnson", risk: "Low", probability: 0.12, contract: "Two year" },
-  { id: "CUS-003", name: "Michael Brown", risk: "Medium", probability: 0.45, contract: "One year" },
-  { id: "CUS-004", name: "Emily Davis", risk: "High", probability: 0.78, contract: "Month-to-month" },
-  { id: "CUS-005", name: "David Wilson", risk: "Low", probability: 0.08, contract: "Two year" },
-]
-
 export default function Dashboard() {
+  const [predictions, setPredictions] = useState<PredictionHistory[]>([])
+
+  useEffect(() => {
+    // Load prediction history
+    setPredictions(getPredictionHistory())
+
+    // Listen for updates
+    const handleUpdate = () => {
+      setPredictions(getPredictionHistory())
+    }
+
+    window.addEventListener("prediction-updated", handleUpdate)
+    return () => window.removeEventListener("prediction-updated", handleUpdate)
+  }, [])
+
+  // Calculate stats from predictions
+  const totalPredictions = predictions.length
+  const highRiskCount = predictions.filter(p => p.risk_level === "High").length
+  const avgChurnProb = predictions.length > 0 
+    ? predictions.reduce((acc, p) => acc + p.churn_probability, 0) / predictions.length 
+    : 0
+
   return (
     <AppLayout
       title="Dashboard"
@@ -84,16 +104,14 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
-                  Total Customers
+                  Total Predictions
                 </CardTitle>
                 <Users className="size-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">7,040</div>
+                <div className="text-2xl font-bold">{totalPredictions}</div>
                 <div className="flex items-center text-xs text-muted-foreground">
-                  <ArrowUpRight className="mr-1 size-3 text-green-500" />
-                  <span className="text-green-500">+2.5%</span>
-                  <span className="ml-1">from last month</span>
+                  <span>Predictions made in this session</span>
                 </div>
               </CardContent>
             </Card>
@@ -101,31 +119,39 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
-                  At-Risk Customers
+                  High Risk Customers
                 </CardTitle>
                 <UserX className="size-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">1,869</div>
+                <div className="text-2xl font-bold">{highRiskCount}</div>
                 <div className="flex items-center text-xs text-muted-foreground">
-                  <ArrowDownRight className="mr-1 size-3 text-red-500" />
-                  <span className="text-red-500">+8.2%</span>
-                  <span className="ml-1">from last month</span>
+                  {highRiskCount > 0 ? (
+                    <>
+                      <ArrowUpRight className="mr-1 size-3 text-red-500" />
+                      <span className="text-red-500">
+                        {((highRiskCount / totalPredictions) * 100).toFixed(0)}%
+                      </span>
+                      <span className="ml-1">of predictions</span>
+                    </>
+                  ) : (
+                    <span>No high risk predictions yet</span>
+                  )}
                 </div>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Churn Rate</CardTitle>
+                <CardTitle className="text-sm font-medium">Avg. Churn Probability</CardTitle>
                 <TrendingUp className="size-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">26.5%</div>
+                <div className="text-2xl font-bold">
+                  {totalPredictions > 0 ? `${(avgChurnProb * 100).toFixed(1)}%` : "N/A"}
+                </div>
                 <div className="flex items-center text-xs text-muted-foreground">
-                  <ArrowDownRight className="mr-1 size-3 text-green-500" />
-                  <span className="text-green-500">-1.2%</span>
-                  <span className="ml-1">from last month</span>
+                  <span>Average across all predictions</span>
                 </div>
               </CardContent>
             </Card>
@@ -156,8 +182,8 @@ export default function Dashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[300px]">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                     <AreaChart data={monthlyData}>
                       <defs>
                         <linearGradient
@@ -236,8 +262,8 @@ export default function Dashboard() {
                 <CardDescription>Primary reasons for customer churn</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[300px]">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                     <PieChart>
                       <Pie
                         data={churnByReason}
@@ -318,39 +344,59 @@ export default function Dashboard() {
                 <CardDescription>Latest customer churn predictions</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {recentPredictions.map((customer) => (
-                    <div
-                      key={customer.id}
-                      className="flex items-center justify-between rounded-lg border p-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-                          {customer.name.charAt(0)}
+                {predictions.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <UserSearch className="mb-3 size-12 text-muted-foreground opacity-50" />
+                    <p className="mb-4 text-sm text-muted-foreground">
+                      No predictions yet. Start by predicting customer churn.
+                    </p>
+                    <Link href="/predict">
+                      <Button>
+                        <UserSearch className="mr-2 size-4" />
+                        Make a Prediction
+                      </Button>
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {predictions.slice(0, 5).map((prediction) => (
+                      <div
+                        key={prediction.id}
+                        className="flex items-center justify-between rounded-lg border p-3"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+                            {prediction.customer_id.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="font-medium">{prediction.customer_id}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {prediction.contract} · {new Date(prediction.timestamp).toLocaleDateString()}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium">{customer.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {customer.id} · {customer.contract}
-                          </p>
+                        <div className="flex items-center gap-2">
+                          <Badge
+                            variant={
+                              prediction.risk_level === "High"
+                                ? "destructive"
+                                : prediction.risk_level === "Medium"
+                                ? "warning"
+                                : "success"
+                            }
+                          >
+                            {(prediction.churn_probability * 100).toFixed(0)}%
+                          </Badge>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant={
-                            customer.risk === "High"
-                              ? "destructive"
-                              : customer.risk === "Medium"
-                              ? "warning"
-                              : "success"
-                          }
-                        >
-                          {(customer.probability * 100).toFixed(0)}%
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                    {predictions.length > 5 && (
+                      <p className="text-center text-xs text-muted-foreground">
+                        + {predictions.length - 5} more predictions
+                      </p>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -364,8 +410,8 @@ export default function Dashboard() {
                 <CardDescription>Comparison of churned customers by month</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[350px]">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-[350px] w-full">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                     <BarChart data={monthlyData}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                       <XAxis dataKey="month" className="text-xs" />
