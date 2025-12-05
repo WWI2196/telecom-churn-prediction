@@ -1,0 +1,13 @@
+{
+  "model_name": "xgboost",
+  "model_type": "XGBClassifier",
+  "timestamp": "2025-12-05T02:18:10.238545",
+  "metrics": {
+    "accuracy": 0.7672107877927609,
+    "precision": 0.5477178423236515,
+    "recall": 0.7058823529411765,
+    "f1_score": 0.616822429906542,
+    "roc_auc": 0.8345320209770338,
+    "pr_auc": 0.6346705052948715
+  }
+}

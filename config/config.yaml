@@ -1,0 +1,161 @@
+# Telco Customer Churn Prediction - Configuration
+# ================================================
+
+# Project Paths
+paths:
+  data:
+    raw: "data/raw"
+    interim: "data/interim"
+    processed: "data/processed"
+  models:
+    baseline: "models/baseline"
+    advanced: "models/advanced"
+    best_model: "models/best_model"
+  reports:
+    figures: "reports/figures"
+    metrics: "reports/metrics"
+  logs: "logs"
+
+# Data Configuration
+data:
+  raw_file: "Telco-Customer-Churn.csv"
+  target_column: "Churn"
+  id_column: "customerID"
+  
+  # Numerical features
+  numerical_features:
+    - tenure
+    - MonthlyCharges
+    - TotalCharges
+  
+  # Categorical features
+  categorical_features:
+    - gender
+    - SeniorCitizen
+    - Partner
+    - Dependents
+    - PhoneService
+    - MultipleLines
+    - InternetService
+    - OnlineSecurity
+    - OnlineBackup
+    - DeviceProtection
+    - TechSupport
+    - StreamingTV
+    - StreamingMovies
+    - Contract
+    - PaperlessBilling
+    - PaymentMethod
+
+# Data Splitting Configuration
+splitting:
+  test_size: 0.2
+  validation_size: 0.2
+  random_state: 42
+  stratify: true
+
+# Model Configuration
+models:
+  random_state: 42
+  
+  # Baseline models
+  baseline:
+    logistic_regression:
+      max_iter: 1000
+      class_weight: "balanced"
+    
+    decision_tree:
+      max_depth: 10
+      min_samples_split: 20
+      min_samples_leaf: 10
+      class_weight: "balanced"
+    
+    random_forest:
+      n_estimators: 100
+      max_depth: 10
+      min_samples_split: 10
+      min_samples_leaf: 5
+      class_weight: "balanced"
+  
+  # Advanced models default parameters
+  advanced:
+    xgboost:
+      n_estimators: 100
+      max_depth: 6
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+    
+    lightgbm:
+      n_estimators: 100
+      max_depth: 6
+      learning_rate: 0.1
+      num_leaves: 31
+      class_weight: "balanced"
+    
+    catboost:
+      iterations: 100
+      depth: 6
+      learning_rate: 0.1
+      verbose: false
+
+# Hyperparameter Optimization Configuration
+optimization:
+  n_trials: 50
+  timeout: 3600  # 1 hour
+  cv_folds: 5
+  scoring: "roc_auc"
+  
+  # XGBoost parameter ranges
+  xgboost:
+    n_estimators: [50, 300]
+    max_depth: [3, 10]
+    learning_rate: [0.01, 0.3]
+    subsample: [0.6, 1.0]
+    colsample_bytree: [0.6, 1.0]
+    min_child_weight: [1, 10]
+    gamma: [0, 0.5]
+    reg_alpha: [0, 1]
+    reg_lambda: [0, 1]
+  
+  # LightGBM parameter ranges
+  lightgbm:
+    n_estimators: [50, 300]
+    max_depth: [3, 10]
+    learning_rate: [0.01, 0.3]
+    num_leaves: [20, 300]
+    subsample: [0.6, 1.0]
+    colsample_bytree: [0.6, 1.0]
+    min_child_samples: [5, 100]
+    reg_alpha: [0, 1]
+    reg_lambda: [0, 1]
+  
+  # CatBoost parameter ranges
+  catboost:
+    iterations: [50, 300]
+    depth: [3, 10]
+    learning_rate: [0.01, 0.3]
+    l2_leaf_reg: [1, 10]
+    border_count: [32, 255]
+    bagging_temperature: [0, 1]
+    random_strength: [0, 1]
+
+# Evaluation Configuration
+evaluation:
+  threshold: 0.5
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - roc_auc
+    - pr_auc
+
+# Deployment Configuration
+deployment:
+  api:
+    host: "0.0.0.0"
+    port: 8000
+  
+  streamlit:
+    port: 8501
