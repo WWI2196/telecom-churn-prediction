@@ -37,10 +37,12 @@ flowchart LR
 
 | Service | Platform | URL |
 |---------|----------|-----|
-| API | Google Cloud Run | https://churn-prediction-api-297629456314.us-central1.run.app |
+| API | Google Cloud Run | `https://<your-service>.run.app` |
 | Frontend | Vercel | Deployed via Vercel |
-| Images | GitHub Container Registry | ghcr.io/wwi2196/telecom-churn-prediction-api |
-| Images | Google Artifact Registry | us-central1-docker.pkg.dev/churn-prediction-480308/churn-api |
+| Images | GitHub Container Registry | `ghcr.io/<username>/<repo>-api` |
+| Images | Google Artifact Registry | `<region>-docker.pkg.dev/<project-id>/<repo>` |
+
+> **Note**: Replace placeholders with your actual deployment values.
 
 ---
 
@@ -368,7 +370,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph "GCP Project"
-        A[churn-prediction-480308]
+        A[your-project-id]
         
         subgraph "APIs Enabled"
             B[Cloud Run API]
@@ -391,9 +393,9 @@ flowchart TB
 ```mermaid
 flowchart LR
     subgraph "Registry"
-        A[us-central1-docker.pkg.dev]
-        B[churn-prediction-480308]
-        C[churn-api]
+        A[REGION-docker.pkg.dev]
+        B[your-project-id]
+        C[your-repo-name]
         D[api:SHA]
     end
 
@@ -474,7 +476,7 @@ gcloud iam service-accounts keys create key.json \
 
 | Variable | Value | Usage |
 |----------|-------|-------|
-| `API_URL` | https://churn-prediction-api-297629456314.us-central1.run.app | Frontend API endpoint |
+| `API_URL` | `https://<your-service>.run.app` | Frontend API endpoint (set after Cloud Run deployment) |
 
 ---
 

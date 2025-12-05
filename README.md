@@ -31,17 +31,6 @@ An end-to-end machine learning pipeline for predicting customer churn, built wit
 
 ---
 
-## Live Deployments
-
-| Service | URL | Description |
-|---------|-----|-------------|
-| **API (Cloud Run)** | https://churn-prediction-api-297629456314.us-central1.run.app | FastAPI prediction service |
-| **Frontend (Vercel)** | Deployed via Vercel | Next.js dashboard |
-| **API Documentation** | https://churn-prediction-api-297629456314.us-central1.run.app/docs | Interactive Swagger UI |
-| **Health Check** | https://churn-prediction-api-297629456314.us-central1.run.app/health | Service health status |
-
----
-
 ## System Architecture
 
 ### High-Level Architecture
@@ -469,7 +458,7 @@ sequenceDiagram
 ### Example Request
 
 ```bash
-curl -X POST "https://churn-prediction-api-297629456314.us-central1.run.app/predict" \
+curl -X POST "https://<your-service>.run.app/predict" \
   -H "Content-Type: application/json" \
   -d '{
     "tenure": 12,
@@ -637,7 +626,7 @@ mindmap
 | [Convergence Guide](docs/CONVERGENCE_GUIDE.md) | Understanding model convergence |
 | [Feature Selection Guide](docs/FEATURE_SELECTION_GUIDE.md) | Feature engineering documentation |
 | [Models Guide](models/README.md) | Model comparison and usage |
-| [API Reference](https://churn-prediction-api-297629456314.us-central1.run.app/docs) | Interactive API documentation |
+| [API Reference](docs/API.md) | Interactive API documentation (see deployed `/docs` endpoint) |
 
 ---
 

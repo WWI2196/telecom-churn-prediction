@@ -44,6 +44,7 @@ export function AppLayout({ children, title, description }: AppLayoutProps) {
                 placeholder="Search..."
                 className="w-64 pl-8"
               />
+              
             </div>
             <Button
               variant="ghost"

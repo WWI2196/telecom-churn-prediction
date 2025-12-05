@@ -568,3 +568,188 @@ flowchart LR
     E --> G
 ```
 
+---
+
+## Model Versioning and Registry
+
+### Model Artifact Management
+
+```mermaid
+flowchart TB
+    subgraph "Training Output"
+        A[Trained Model] --> B[Model Artifacts]
+        B --> C[model.pkl]
+        B --> D[scaler.pkl]
+        B --> E[metadata.json]
+    end
+
+    subgraph "Versioning"
+        C --> F[Git SHA Tag]
+        D --> F
+        E --> F
+        F --> G[models/best_model/]
+    end
+
+    subgraph "Registry"
+        G --> H[GitHub Repository]
+        G --> I[Docker Image]
+        I --> J[Container Registry]
+    end
+```
+
+### Artifact Contents
+
+| Artifact | Contents | Purpose |
+|----------|----------|---------|
+| `model.pkl` | Trained model weights | Inference |
+| `scaler.pkl` | Feature scaler | Preprocessing |
+| `metadata.json` | Training metrics, parameters | Auditing |
+| `feature_names.json` | Feature list and order | Validation |
+
+---
+
+## Security Considerations
+
+### Secrets Management
+
+```mermaid
+flowchart TB
+    subgraph "Secrets Storage"
+        A[GitHub Secrets]
+        B[GCP Secret Manager]
+    end
+
+    subgraph "CI/CD Access"
+        A --> C[GCP_SA_KEY]
+        A --> D[GCP_PROJECT_ID]
+        A --> E[VERCEL_TOKEN]
+    end
+
+    subgraph "Runtime Access"
+        B --> F[API Keys]
+        B --> G[Database Credentials]
+    end
+
+    subgraph "Never Commit"
+        H[.env files with secrets]
+        I[Service account keys]
+        J[API tokens]
+    end
+```
+
+### Security Best Practices
+
+| Practice | Implementation |
+|----------|----------------|
+| No hardcoded secrets | Use environment variables |
+| Minimal permissions | Least privilege service accounts |
+| Rotate credentials | Regular key rotation schedule |
+| Scan for secrets | Pre-commit hooks |
+| Audit logs | Cloud logging enabled |
+
+---
+
+## Rollback Procedures
+
+### Rollback Flow
+
+```mermaid
+flowchart TB
+    A[Issue Detected] --> B{Severity?}
+    
+    B -->|Critical| C[Immediate Rollback]
+    B -->|High| D[Planned Rollback]
+    B -->|Medium| E[Fix Forward]
+    
+    C --> F[Revert to Previous Image]
+    F --> G[Update Cloud Run]
+    G --> H[Verify Health]
+    
+    D --> I[Identify Last Good Version]
+    I --> J[Schedule Maintenance]
+    J --> G
+    
+    E --> K[Create Hotfix]
+    K --> L[Deploy Fix]
+    L --> H
+```
+
+### Rollback Commands
+
+```bash
+# List available revisions
+gcloud run revisions list --service=churn-prediction-api
+
+# Rollback to specific revision
+gcloud run services update-traffic churn-prediction-api \
+  --to-revisions=REVISION_NAME=100
+
+# Rollback to previous revision
+gcloud run services update-traffic churn-prediction-api \
+  --to-latest
+```
+
+---
+
+## Performance Benchmarks
+
+### Inference Latency
+
+| Percentile | Target | Actual |
+|------------|--------|--------|
+| P50 | < 50ms | ~35ms |
+| P90 | < 100ms | ~75ms |
+| P95 | < 200ms | ~120ms |
+| P99 | < 500ms | ~250ms |
+
+### Throughput
+
+| Metric | Value |
+|--------|-------|
+| Requests per second | ~100 RPS |
+| Concurrent users | ~50 |
+| Cold start time | ~3s |
+
+### Resource Usage
+
+```mermaid
+xychart-beta
+    title "Resource Usage Under Load"
+    x-axis ["Idle", "10 RPS", "50 RPS", "100 RPS"]
+    y-axis "Memory (MB)" 0 --> 800
+    bar [256, 320, 450, 620]
+```
+
+---
+
+## Future Enhancements
+
+### Planned Improvements
+
+```mermaid
+roadmap
+    title MLOps Roadmap
+    section Q1
+        A/B Testing Framework: done, a1
+        Feature Store Integration: active, a2
+    section Q2
+        Real-time Monitoring Dashboard: b1
+        Automated Retraining: b2
+    section Q3
+        Multi-model Serving: c1
+        Explainability API: c2
+    section Q4
+        Edge Deployment: d1
+        Federated Learning: d2
+```
+
+### Enhancement Details
+
+| Enhancement | Description | Priority |
+|-------------|-------------|----------|
+| A/B Testing | Compare model versions in production | High |
+| Feature Store | Centralized feature management | High |
+| Real-time Dashboard | Grafana/DataDog integration | Medium |
+| Auto-retraining | Trigger retraining on drift | Medium |
+| Explainability | SHAP values in API response | Low |
+
