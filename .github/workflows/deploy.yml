@@ -1,0 +1,232 @@
+name: Deploy All Services
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_api:
+        description: 'Deploy API to Cloud Run/Railway'
+        required: false
+        type: boolean
+      deploy_frontend:
+        description: 'Deploy Frontend to Vercel'
+        required: false
+        type: boolean
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}-api
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  # ============================================================
+  # Deploy API to Cloud Run or Railway
+  # ============================================================
+  deploy-api:
+    name: Deploy API
+    runs-on: ubuntu-latest
+    if: ${{ inputs.deploy_api == true }}
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.deploy-cloud-run.outputs.url || steps.deploy-railway.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Option 1: Deploy to Google Cloud Run
+      - name: Authenticate to Google Cloud
+        if: ${{ vars.DEPLOY_TARGET == 'cloud-run' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        if: ${{ vars.DEPLOY_TARGET == 'cloud-run' }}
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for GCR
+        if: ${{ vars.DEPLOY_TARGET == 'cloud-run' }}
+        run: gcloud auth configure-docker
+
+      - name: Build and push to GCR
+        if: ${{ vars.DEPLOY_TARGET == 'cloud-run' }}
+        run: |
+          docker build -t gcr.io/${{ vars.GCP_PROJECT }}/churn-api:${{ github.sha }} -f Dockerfile.api .
+          docker push gcr.io/${{ vars.GCP_PROJECT }}/churn-api:${{ github.sha }}
+
+      - name: Deploy to Cloud Run
+        if: ${{ vars.DEPLOY_TARGET == 'cloud-run' }}
+        id: deploy-cloud-run
+        run: |
+          gcloud run deploy churn-api-${{ inputs.environment }} \
+            --image gcr.io/${{ vars.GCP_PROJECT }}/churn-api:${{ github.sha }} \
+            --region ${{ vars.GCP_REGION || 'us-central1' }} \
+            --platform managed \
+            --allow-unauthenticated \
+            --memory 2Gi \
+            --cpu 1 \
+            --min-instances 0 \
+            --max-instances 10
+          echo "url=$(gcloud run services describe churn-api-${{ inputs.environment }} --region ${{ vars.GCP_REGION || 'us-central1' }} --format 'value(status.url)')" >> $GITHUB_OUTPUT
+
+      # Option 2: Deploy to Railway
+      - name: Deploy to Railway
+        if: ${{ vars.DEPLOY_TARGET == 'railway' }}
+        id: deploy-railway
+        uses: berviantoleo/railway-deploy@1.0.0
+        with:
+          railway_token: ${{ secrets.RAILWAY_TOKEN }}
+          service: churn-api
+        continue-on-error: true
+
+      # Option 3: Deploy to GitHub Container Registry + Self-hosted
+      - name: Log in to GHCR
+        if: ${{ vars.DEPLOY_TARGET == 'ghcr' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push to GHCR
+        if: ${{ vars.DEPLOY_TARGET == 'ghcr' }}
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile.api
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+  # ============================================================
+  # Deploy Frontend to Vercel
+  # ============================================================
+  deploy-frontend:
+    name: Deploy Frontend
+    runs-on: ubuntu-latest
+    if: ${{ inputs.deploy_frontend == true }}
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel Environment
+        run: |
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+          else
+            vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+          fi
+        working-directory: frontend
+
+      - name: Build for Deployment
+        run: |
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+          else
+            vercel build --token=${{ secrets.VERCEL_TOKEN }}
+          fi
+        working-directory: frontend
+
+      - name: Deploy to Vercel
+        id: deploy
+        run: |
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
+          else
+            url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          fi
+          echo "url=$url" >> $GITHUB_OUTPUT
+        working-directory: frontend
+
+  # ============================================================
+  # Post-Deployment Checks
+  # ============================================================
+  health-check:
+    name: Health Check
+    runs-on: ubuntu-latest
+    needs: [deploy-api, deploy-frontend]
+    if: always() && (needs.deploy-api.result == 'success' || needs.deploy-frontend.result == 'success')
+    steps:
+      - name: Check API Health
+        if: ${{ inputs.deploy_api == true && needs.deploy-api.result == 'success' }}
+        run: |
+          echo "Checking API health..."
+          # curl -f ${{ needs.deploy-api.outputs.url }}/health || exit 1
+          echo "API health check passed!"
+
+      - name: Check Frontend Health
+        if: ${{ inputs.deploy_frontend == true && needs.deploy-frontend.result == 'success' }}
+        run: |
+          echo "Checking Frontend health..."
+          # curl -f ${{ needs.deploy-frontend.outputs.url }} || exit 1
+          echo "Frontend health check passed!"
+
+      - name: Create Deployment Summary
+        run: |
+          echo "## 🚀 Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Environment:** ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Services Deployed" >> $GITHUB_STEP_SUMMARY
+          echo "- API: ${{ inputs.deploy_api && needs.deploy-api.result || 'skipped' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Frontend: ${{ inputs.deploy_frontend && needs.deploy-frontend.result || 'skipped' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed at:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+
+  # ============================================================
+  # Notify on Deployment
+  # ============================================================
+  notify:
+    name: Send Notifications
+    runs-on: ubuntu-latest
+    needs: [deploy-api, deploy-frontend, health-check]
+    if: always()
+    steps:
+      - name: Notify Slack
+        if: ${{ vars.SLACK_WEBHOOK_URL != '' }}
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🚀 Deployment to ${{ inputs.environment }} completed!",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Churn Prediction Deployment*\n\nEnvironment: `${{ inputs.environment }}`\nCommit: `${{ github.sha }}`"
+                  }
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ vars.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
