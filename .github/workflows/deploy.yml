@@ -105,7 +105,7 @@ jobs:
 
       - name: Create deployment summary
         run: |
-          echo "## 🚀 Deployment Complete" >> $GITHUB_STEP_SUMMARY
+          echo "##  Deployment Complete" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Environment:** ${{ inputs.environment || 'staging' }}" >> $GITHUB_STEP_SUMMARY
           echo "**Target:** Docker Compose" >> $GITHUB_STEP_SUMMARY
@@ -119,7 +119,7 @@ jobs:
   # Deploy to Google Cloud Run
   # ============================================================
   deploy-cloud-run:
-    name: ☁️ Deploy to Cloud Run
+    name:  Deploy to Cloud Run
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_target == 'cloud-run'
     environment:
@@ -172,7 +172,7 @@ jobs:
   # Deploy to Railway
   # ============================================================
   deploy-railway:
-    name: 🚂 Deploy to Railway
+    name:  Deploy to Railway
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_target == 'railway'
     environment:
@@ -192,7 +192,7 @@ jobs:
   # Deploy to Render
   # ============================================================
   deploy-render:
-    name: 🎨 Deploy to Render
+    name:  Deploy to Render
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_target == 'render'
     environment:
@@ -206,7 +206,7 @@ jobs:
   # Post-Deployment Health Check
   # ============================================================
   health-check:
-    name: ✅ Health Check
+    name:  Health Check
     runs-on: ubuntu-latest
     needs: [deploy-docker-compose, deploy-cloud-run, deploy-railway, deploy-render]
     if: always() && (needs.deploy-docker-compose.result == 'success' || needs.deploy-cloud-run.result == 'success' || needs.deploy-railway.result == 'success' || needs.deploy-render.result == 'success')
@@ -225,6 +225,6 @@ jobs:
 
       - name: Deployment complete notification
         run: |
-          echo "## ✅ Deployment Verified" >> $GITHUB_STEP_SUMMARY
+          echo "##  Deployment Verified" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "All health checks passed!" >> $GITHUB_STEP_SUMMARY
