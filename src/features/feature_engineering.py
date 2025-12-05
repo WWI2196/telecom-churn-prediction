@@ -7,10 +7,9 @@ Handles feature engineering for the Telco Customer Churn dataset.
 
 import pandas as pd
 import numpy as np
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
 import logging
 import joblib
 from pathlib import Path
@@ -21,7 +20,7 @@ logger = logging.getLogger(__name__)
 class FeatureEngineer:
     """
     Create and engineer features for churn prediction.
-    
+
     This class handles feature creation, scaling, and transformation
     to prepare data for machine learning models.
     """
@@ -69,7 +68,7 @@ class FeatureEngineer:
         if all(col in df.columns for col in ["tenure", "MonthlyCharges", "TotalCharges"]):
             # Tenure to charge ratio
             df["tenure_to_charge_ratio"] = df["tenure"] / (df["MonthlyCharges"] + 1)
-            
+
             # Total to monthly ratio
             df["total_to_monthly_ratio"] = df["TotalCharges"] / (
                 df["MonthlyCharges"] * df["tenure"].replace(0, 1)
@@ -86,11 +85,11 @@ class FeatureEngineer:
             "StreamingTV",
             "StreamingMovies",
         ]
-        
+
         for col in potential_service_cols:
             if col in df.columns and df[col].dtype in ["int64", "float64"]:
                 service_cols_numeric.append(col)
-        
+
         if service_cols_numeric:
             df["total_services"] = df[service_cols_numeric].sum(axis=1)
             logger.info(f"Created total_services feature from {len(service_cols_numeric)} columns")
@@ -120,9 +119,8 @@ class FeatureEngineer:
         if all(col in df.columns for col in ["Contract_One year", "Contract_Two year", "tenure"]):
             # Long-term contract with high tenure
             df["contract_tenure_interaction"] = (
-                (df.get("Contract_One year", 0) + df.get("Contract_Two year", 0) * 2) 
-                * df["tenure"]
-            )
+                df.get("Contract_One year", 0) + df.get("Contract_Two year", 0) * 2
+            ) * df["tenure"]
             logger.info("Created contract_tenure_interaction feature")
 
         # Senior citizen and services interaction
@@ -286,7 +284,7 @@ class FeatureEngineer:
 class FeaturePipeline:
     """
     Scikit-learn compatible feature engineering pipeline.
-    
+
     Creates a ColumnTransformer pipeline for consistent preprocessing.
     """
 
@@ -393,17 +391,17 @@ class FeaturePipeline:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # from src.data.data_loader import DataLoader
     # from src.data.data_cleaner import DataCleaner
-    # 
+    #
     # loader = DataLoader("data/raw/Telco-Customer-Churn.csv")
     # df = loader.load_data()
-    # 
+    #
     # cleaner = DataCleaner()
     # df_clean = cleaner.clean_data(df)
-    # 
+    #
     # engineer = FeatureEngineer()
     # df_engineered = engineer.engineer_features(df_clean)
     # print(df_engineered.head())

@@ -28,9 +28,7 @@ from sklearn.metrics import (
     f1_score,
     average_precision_score,
 )
-import joblib
 import logging
-from pathlib import Path
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -41,7 +39,7 @@ logger = logging.getLogger(__name__)
 class SVMModel:
     """
     Support Vector Machine classifier for churn prediction.
-    
+
     SVM works well when:
     - Data dimensionality is high
     - Clear margin exists between churn / non-churn classes
@@ -97,10 +95,7 @@ class SVMModel:
         params.update(kwargs)
 
         # Create pipeline with scaling (SVM requires scaled features)
-        self.pipeline = Pipeline([
-            ("scaler", StandardScaler()),
-            ("svm", SVC(**params))
-        ])
+        self.pipeline = Pipeline([("scaler", StandardScaler()), ("svm", SVC(**params))])
 
         # Train model
         self.pipeline.fit(X_train, y_train)
@@ -155,7 +150,7 @@ class SVMModel:
 class MLPModel:
     """
     Multi-Layer Perceptron (Neural Network) for churn prediction.
-    
+
     MLP works well when:
     - Dataset is large (50,000+ samples)
     - Complex non-linear patterns exist
@@ -219,10 +214,7 @@ class MLPModel:
         params.update(kwargs)
 
         # Create pipeline with scaling (Neural networks require scaled features)
-        self.pipeline = Pipeline([
-            ("scaler", StandardScaler()),
-            ("mlp", MLPClassifier(**params))
-        ])
+        self.pipeline = Pipeline([("scaler", StandardScaler()), ("mlp", MLPClassifier(**params))])
 
         # Train model
         self.pipeline.fit(X_train, y_train)
@@ -278,7 +270,7 @@ class MLPModel:
 class StackingEnsemble:
     """
     Stacking Ensemble combining multiple models.
-    
+
     Stacking combines predictions from multiple base models using a meta-learner.
     This often yields better generalization than any single model.
     """
@@ -321,29 +313,54 @@ class StackingEnsemble:
         """
         from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
         from sklearn.tree import DecisionTreeClassifier
-        
+
         logger.info("Training Stacking Ensemble...")
 
         # Default base estimators if not provided
         if base_estimators is None:
             base_estimators = [
-                ("rf", RandomForestClassifier(
-                    n_estimators=100, max_depth=8, random_state=self.random_state,
-                    class_weight="balanced", n_jobs=-1
-                )),
-                ("gb", GradientBoostingClassifier(
-                    n_estimators=100, max_depth=5, random_state=self.random_state,
-                    learning_rate=0.1
-                )),
-                ("dt", DecisionTreeClassifier(
-                    max_depth=10, random_state=self.random_state,
-                    class_weight="balanced"
-                )),
-                ("svm", Pipeline([
-                    ("scaler", StandardScaler()),
-                    ("svc", SVC(probability=True, kernel="rbf", random_state=self.random_state,
-                               class_weight="balanced"))
-                ])),
+                (
+                    "rf",
+                    RandomForestClassifier(
+                        n_estimators=100,
+                        max_depth=8,
+                        random_state=self.random_state,
+                        class_weight="balanced",
+                        n_jobs=-1,
+                    ),
+                ),
+                (
+                    "gb",
+                    GradientBoostingClassifier(
+                        n_estimators=100,
+                        max_depth=5,
+                        random_state=self.random_state,
+                        learning_rate=0.1,
+                    ),
+                ),
+                (
+                    "dt",
+                    DecisionTreeClassifier(
+                        max_depth=10, random_state=self.random_state, class_weight="balanced"
+                    ),
+                ),
+                (
+                    "svm",
+                    Pipeline(
+                        [
+                            ("scaler", StandardScaler()),
+                            (
+                                "svc",
+                                SVC(
+                                    probability=True,
+                                    kernel="rbf",
+                                    random_state=self.random_state,
+                                    class_weight="balanced",
+                                ),
+                            ),
+                        ]
+                    ),
+                ),
             ]
 
         self.base_models = base_estimators
@@ -351,9 +368,7 @@ class StackingEnsemble:
 
         # Meta-learner (final estimator)
         meta_learner = LogisticRegression(
-            random_state=self.random_state,
-            max_iter=1000,
-            class_weight="balanced"
+            random_state=self.random_state, max_iter=1000, class_weight="balanced"
         )
 
         # Create stacking classifier
@@ -418,7 +433,7 @@ class StackingEnsemble:
 class VotingEnsemble:
     """
     Voting Ensemble combining multiple models via soft voting.
-    
+
     Simpler than stacking but still effective for combining model predictions.
     """
 
@@ -457,23 +472,42 @@ class VotingEnsemble:
             Trained VotingClassifier.
         """
         from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-        
+
         logger.info("Training Voting Ensemble...")
 
         if estimators is None:
             estimators = [
-                ("rf", RandomForestClassifier(
-                    n_estimators=100, max_depth=10, random_state=self.random_state,
-                    class_weight="balanced", n_jobs=-1
-                )),
-                ("gb", GradientBoostingClassifier(
-                    n_estimators=100, max_depth=5, random_state=self.random_state,
-                    learning_rate=0.1
-                )),
-                ("lr", Pipeline([
-                    ("scaler", StandardScaler()),
-                    ("lr", LogisticRegression(random_state=self.random_state, max_iter=1000))
-                ])),
+                (
+                    "rf",
+                    RandomForestClassifier(
+                        n_estimators=100,
+                        max_depth=10,
+                        random_state=self.random_state,
+                        class_weight="balanced",
+                        n_jobs=-1,
+                    ),
+                ),
+                (
+                    "gb",
+                    GradientBoostingClassifier(
+                        n_estimators=100,
+                        max_depth=5,
+                        random_state=self.random_state,
+                        learning_rate=0.1,
+                    ),
+                ),
+                (
+                    "lr",
+                    Pipeline(
+                        [
+                            ("scaler", StandardScaler()),
+                            (
+                                "lr",
+                                LogisticRegression(random_state=self.random_state, max_iter=1000),
+                            ),
+                        ]
+                    ),
+                ),
             ]
 
         logger.info(f"Ensemble members: {[name for name, _ in estimators]}")
@@ -532,15 +566,15 @@ class VotingEnsemble:
 class SurvivalChurnModel:
     """
     Survival Analysis model for time-to-churn prediction.
-    
+
     Uses Cox Proportional Hazards model to model:
     - Probability of churn over time
     - Hazard ratios for risk factors
     - Expected customer lifetime
-    
+
     This approach is more realistic when you have tenure/time data
     and want to predict WHEN churn is likely, not just IF.
-    
+
     Requires: lifelines library
     """
 
@@ -638,16 +672,20 @@ class SurvivalChurnModel:
         # Calculate concordance index (survival metric)
         c_index = concordance_index(
             val_df[duration_col],
-            -self.model.predict_partial_hazard(val_df),  # Negative because higher hazard = earlier event
-            val_df["event"]
+            -self.model.predict_partial_hazard(
+                val_df
+            ),  # Negative because higher hazard = earlier event
+            val_df["event"],
         )
 
         # Get risk scores for classification-like evaluation
         risk_scores = self.model.predict_partial_hazard(val_df).values.ravel()
-        
+
         # Normalize risk scores to 0-1 for AUC calculation
-        risk_proba = (risk_scores - risk_scores.min()) / (risk_scores.max() - risk_scores.min() + 1e-10)
-        
+        risk_proba = (risk_scores - risk_scores.min()) / (
+            risk_scores.max() - risk_scores.min() + 1e-10
+        )
+
         # Calculate classification metrics using median risk as threshold
         threshold = np.median(risk_proba)
         y_pred = (risk_proba > threshold).astype(int)
@@ -674,7 +712,7 @@ class SurvivalChurnModel:
         }
 
         logger.info(f"Survival Model - C-Index: {c_index:.4f}, AUC: {metrics['roc_auc']:.4f}")
-        
+
         # Log top risk factors
         logger.info("\nTop 5 Churn Risk Factors (Hazard Ratios > 1 = higher risk):")
         top_hr = hazard_ratios.sort_values(ascending=False).head(5)
@@ -683,7 +721,9 @@ class SurvivalChurnModel:
 
         return self.model
 
-    def predict_survival_function(self, X: pd.DataFrame, times: Optional[List[int]] = None) -> pd.DataFrame:
+    def predict_survival_function(
+        self, X: pd.DataFrame, times: Optional[List[int]] = None
+    ) -> pd.DataFrame:
         """
         Predict survival probability over time.
 
@@ -727,11 +767,11 @@ class SurvivalChurnModel:
     def predict_proba(self, X: pd.DataFrame, time_horizon: int = 12) -> np.ndarray:
         """
         Predict probability of churn within time horizon.
-        
+
         Args:
             X: Features for prediction.
             time_horizon: Time horizon for prediction (e.g., 12 months).
-            
+
         Returns:
             Array of churn probabilities.
         """
@@ -739,7 +779,9 @@ class SurvivalChurnModel:
         churn_probs = 1 - survival_probs.values.ravel()
         return np.column_stack([1 - churn_probs, churn_probs])
 
-    def predict(self, X: pd.DataFrame, threshold: float = 0.5, time_horizon: int = 12) -> np.ndarray:
+    def predict(
+        self, X: pd.DataFrame, threshold: float = 0.5, time_horizon: int = 12
+    ) -> np.ndarray:
         """
         Predict churn labels based on survival probability.
 
@@ -845,15 +887,17 @@ class ExtendedModels:
 
         for model_name, result in self.results.items():
             metrics = result["metrics"]
-            comparison_data.append({
-                "Model": model_name,
-                "Accuracy": metrics.get("accuracy", 0),
-                "Precision": metrics.get("precision", 0),
-                "Recall": metrics.get("recall", 0),
-                "F1": metrics.get("f1", 0),
-                "ROC-AUC": metrics.get("roc_auc", 0),
-                "PR-AUC": metrics.get("pr_auc", 0),
-            })
+            comparison_data.append(
+                {
+                    "Model": model_name,
+                    "Accuracy": metrics.get("accuracy", 0),
+                    "Precision": metrics.get("precision", 0),
+                    "Recall": metrics.get("recall", 0),
+                    "F1": metrics.get("f1", 0),
+                    "ROC-AUC": metrics.get("roc_auc", 0),
+                    "PR-AUC": metrics.get("pr_auc", 0),
+                }
+            )
 
         comparison_df = pd.DataFrame(comparison_data)
         comparison_df = comparison_df.sort_values("ROC-AUC", ascending=False)
@@ -866,7 +910,7 @@ class ExtendedModels:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    
+
     # Example usage
     logger.info("Extended Models module loaded successfully")
     logger.info("Available models: SVM, MLP, Stacking Ensemble, Voting Ensemble, Survival Analysis")

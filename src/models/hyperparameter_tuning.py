@@ -6,17 +6,14 @@ Implements hyperparameter optimization using Optuna.
 """
 
 import pandas as pd
-import numpy as np
-from typing import Dict, Optional, Any, Callable
+from typing import Dict, Optional, Any
 import optuna
 from optuna.samplers import TPESampler
 from sklearn.model_selection import cross_val_score, StratifiedKFold
-from sklearn.metrics import roc_auc_score
 import xgboost as xgb
 import lightgbm as lgb
 from catboost import CatBoostClassifier
 import logging
-from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +24,7 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 class HyperparameterOptimizer:
     """
     Hyperparameter optimization using Optuna with Bayesian optimization.
-    
+
     Supports XGBoost, LightGBM, and CatBoost models.
     """
 
@@ -95,9 +92,7 @@ class HyperparameterOptimizer:
 
         model = xgb.XGBClassifier(**params)
 
-        cv = StratifiedKFold(
-            n_splits=self.cv_folds, shuffle=True, random_state=self.random_state
-        )
+        cv = StratifiedKFold(n_splits=self.cv_folds, shuffle=True, random_state=self.random_state)
         scores = cross_val_score(
             model, self.X_train, self.y_train, cv=cv, scoring=self.scoring, n_jobs=-1
         )
@@ -132,9 +127,7 @@ class HyperparameterOptimizer:
 
         model = lgb.LGBMClassifier(**params)
 
-        cv = StratifiedKFold(
-            n_splits=self.cv_folds, shuffle=True, random_state=self.random_state
-        )
+        cv = StratifiedKFold(n_splits=self.cv_folds, shuffle=True, random_state=self.random_state)
         scores = cross_val_score(
             model, self.X_train, self.y_train, cv=cv, scoring=self.scoring, n_jobs=-1
         )
@@ -166,9 +159,7 @@ class HyperparameterOptimizer:
 
         model = CatBoostClassifier(**params)
 
-        cv = StratifiedKFold(
-            n_splits=self.cv_folds, shuffle=True, random_state=self.random_state
-        )
+        cv = StratifiedKFold(n_splits=self.cv_folds, shuffle=True, random_state=self.random_state)
         scores = cross_val_score(
             model, self.X_train, self.y_train, cv=cv, scoring=self.scoring, n_jobs=-1
         )
@@ -372,7 +363,7 @@ class HyperparameterOptimizer:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # optimizer = HyperparameterOptimizer(X_train, y_train, n_trials=20)
     # optimizer.optimize_all()

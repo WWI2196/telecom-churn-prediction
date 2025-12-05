@@ -54,10 +54,10 @@ def setup_logger(
     if log_to_file:
         log_path = Path(log_dir)
         log_path.mkdir(parents=True, exist_ok=True)
-        
+
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         log_file = log_path / f"{name}_{timestamp}.log"
-        
+
         file_handler = logging.FileHandler(log_file)
         file_handler.setLevel(log_level)
         file_handler.setFormatter(formatter)
@@ -77,9 +77,9 @@ def get_logger(name: str = "churn_prediction") -> logging.Logger:
         Logger instance.
     """
     logger = logging.getLogger(name)
-    
+
     # If logger has no handlers, set it up
     if not logger.handlers:
         return setup_logger(name)
-    
+
     return logger

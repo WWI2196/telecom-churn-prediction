@@ -66,7 +66,7 @@ class EDAVisualizer:
         axes[0].set_xlabel("Churn Status", fontsize=12)
         axes[0].set_ylabel("Count", fontsize=12)
         axes[0].set_title("Churn Distribution (Counts)", fontsize=14)
-        
+
         # Add value labels
         for i, v in enumerate(churn_counts.values):
             axes[0].text(i, v + 100, str(v), ha="center", fontsize=11, fontweight="bold")
@@ -407,7 +407,13 @@ class EDAVisualizer:
         ax.set_xticks(x)
         ax.set_xticklabels(service_cols, rotation=45, ha="right")
         ax.legend()
-        ax.axhline(y=df[target_col].mean(), color="green", linestyle="--", alpha=0.7, label="Overall Churn Rate")
+        ax.axhline(
+            y=df[target_col].mean(),
+            color="green",
+            linestyle="--",
+            alpha=0.7,
+            label="Overall Churn Rate",
+        )
 
         plt.tight_layout()
 
@@ -448,7 +454,8 @@ class EDAVisualizer:
 
         # Target distribution
         figures["target_dist"] = self.plot_target_distribution(
-            df, target_col,
+            df,
+            target_col,
             save_path=str(save_path / "target_distribution.png") if save_dir else None,
         )
         plt.close()
@@ -456,14 +463,17 @@ class EDAVisualizer:
         # Numerical distributions
         if numerical_cols:
             figures["numerical_dist"] = self.plot_numerical_distributions(
-                df, numerical_cols, target_col,
+                df,
+                numerical_cols,
+                target_col,
                 save_path=str(save_path / "numerical_distributions.png") if save_dir else None,
             )
             plt.close()
 
             # Correlation matrix
             figures["correlation"] = self.plot_correlation_matrix(
-                df, numerical_cols,
+                df,
+                numerical_cols,
                 save_path=str(save_path / "correlation_matrix.png") if save_dir else None,
             )
             plt.close()
@@ -471,7 +481,9 @@ class EDAVisualizer:
         # Categorical distributions
         if categorical_cols:
             figures["categorical_dist"] = self.plot_categorical_distributions(
-                df, categorical_cols, target_col,
+                df,
+                categorical_cols,
+                target_col,
                 save_path=str(save_path / "categorical_distributions.png") if save_dir else None,
             )
             plt.close()
@@ -479,7 +491,9 @@ class EDAVisualizer:
         # Tenure analysis
         if "tenure" in df.columns:
             figures["tenure"] = self.plot_churn_by_tenure(
-                df, "tenure", target_col,
+                df,
+                "tenure",
+                target_col,
                 save_path=str(save_path / "churn_by_tenure.png") if save_dir else None,
             )
             plt.close()
@@ -487,7 +501,9 @@ class EDAVisualizer:
         # Charges analysis
         if "MonthlyCharges" in df.columns:
             figures["charges"] = self.plot_churn_by_charges(
-                df, "MonthlyCharges", target_col,
+                df,
+                "MonthlyCharges",
+                target_col,
                 save_path=str(save_path / "churn_by_charges.png") if save_dir else None,
             )
             plt.close()
@@ -499,7 +515,7 @@ class EDAVisualizer:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test
     # visualizer = EDAVisualizer()
     # visualizer.generate_eda_report(

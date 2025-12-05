@@ -7,7 +7,7 @@ Comprehensive model evaluation and visualization.
 
 import pandas as pd
 import numpy as np
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Dict, Optional, Any, Tuple
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import (
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 class ModelEvaluator:
     """
     Comprehensive model evaluation and visualization.
-    
+
     Provides methods for calculating metrics, plotting curves,
     and generating evaluation reports.
     """
@@ -188,7 +188,7 @@ class ModelEvaluator:
             Matplotlib figure.
         """
         cm = confusion_matrix(y_true, y_pred)
-        
+
         if normalize:
             cm = cm.astype("float") / cm.sum(axis=1)[:, np.newaxis]
             fmt = ".2f"
@@ -327,9 +327,9 @@ class ModelEvaluator:
             Matplotlib figure.
         """
         # Sort features by importance
-        sorted_features = sorted(
-            feature_importance.items(), key=lambda x: x[1], reverse=True
-        )[:top_n]
+        sorted_features = sorted(feature_importance.items(), key=lambda x: x[1], reverse=True)[
+            :top_n
+        ]
 
         features = [item[0] for item in sorted_features]
         importances = [item[1] for item in sorted_features]
@@ -400,34 +400,43 @@ class ModelEvaluator:
             save_path.mkdir(parents=True, exist_ok=True)
 
             self.plot_roc_curve(
-                y_true, y_pred_proba, model_name,
-                save_path=str(save_path / f"roc_curve_{model_name}.png")
+                y_true,
+                y_pred_proba,
+                model_name,
+                save_path=str(save_path / f"roc_curve_{model_name}.png"),
             )
             plt.close()
 
             self.plot_precision_recall_curve(
-                y_true, y_pred_proba, model_name,
-                save_path=str(save_path / f"pr_curve_{model_name}.png")
+                y_true,
+                y_pred_proba,
+                model_name,
+                save_path=str(save_path / f"pr_curve_{model_name}.png"),
             )
             plt.close()
 
             self.plot_confusion_matrix(
-                y_true, y_pred, model_name,
-                save_path=str(save_path / f"confusion_matrix_{model_name}.png")
+                y_true,
+                y_pred,
+                model_name,
+                save_path=str(save_path / f"confusion_matrix_{model_name}.png"),
             )
             plt.close()
 
             fig, optimal_threshold = self.plot_threshold_analysis(
-                y_true, y_pred_proba, model_name,
-                save_path=str(save_path / f"threshold_analysis_{model_name}.png")
+                y_true,
+                y_pred_proba,
+                model_name,
+                save_path=str(save_path / f"threshold_analysis_{model_name}.png"),
             )
             plt.close()
             report["optimal_threshold"] = optimal_threshold
 
             if feature_importance:
                 self.plot_feature_importance(
-                    feature_importance, model_name,
-                    save_path=str(save_path / f"feature_importance_{model_name}.png")
+                    feature_importance,
+                    model_name,
+                    save_path=str(save_path / f"feature_importance_{model_name}.png"),
                 )
                 plt.close()
 
@@ -481,7 +490,7 @@ class ModelEvaluator:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # evaluator = ModelEvaluator()
     # report = evaluator.generate_report(

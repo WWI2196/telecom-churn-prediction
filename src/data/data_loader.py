@@ -6,7 +6,6 @@ Handles loading and initial validation of the Telco Customer Churn dataset.
 """
 
 import pandas as pd
-import numpy as np
 from pathlib import Path
 from typing import List, Optional, Tuple
 import logging
@@ -17,7 +16,7 @@ logger = logging.getLogger(__name__)
 class DataLoader:
     """
     Load and validate the Telco Customer Churn dataset.
-    
+
     This class provides methods to load the raw dataset from CSV,
     validate its structure, and perform initial quality checks.
     """
@@ -71,12 +70,12 @@ class DataLoader:
             raise FileNotFoundError(f"Data file not found: {self.data_path}")
 
         logger.info(f"Loading data from {self.data_path}")
-        
+
         self.df = pd.read_csv(self.data_path)
-        
+
         logger.info(f"Successfully loaded dataset with shape: {self.df.shape}")
         logger.info(f"Columns: {list(self.df.columns)}")
-        
+
         return self.df
 
     def validate_data_structure(self, df: Optional[pd.DataFrame] = None) -> bool:
@@ -139,9 +138,7 @@ class DataLoader:
         # Target variable info
         if "Churn" in df.columns:
             info["churn_distribution"] = df["Churn"].value_counts().to_dict()
-            info["churn_rate"] = (
-                df["Churn"].value_counts(normalize=True) * 100
-            ).to_dict()
+            info["churn_rate"] = (df["Churn"].value_counts(normalize=True) * 100).to_dict()
 
         return info
 
@@ -186,9 +183,7 @@ class DataLoader:
             try:
                 pd.to_numeric(df["TotalCharges"])
             except (ValueError, TypeError):
-                non_numeric = df[
-                    pd.to_numeric(df["TotalCharges"], errors="coerce").isnull()
-                ]
+                non_numeric = df[pd.to_numeric(df["TotalCharges"], errors="coerce").isnull()]
                 if len(non_numeric) > 0:
                     quality_report["potential_issues"].append(
                         f"TotalCharges has {len(non_numeric)} non-numeric values"
@@ -229,15 +224,11 @@ class DataLoader:
 
         # Exclude ID and target columns
         exclude_cols = ["customerID", "Churn"]
-        
-        numerical_features = df.select_dtypes(
-            include=["int64", "float64"]
-        ).columns.tolist()
+
+        numerical_features = df.select_dtypes(include=["int64", "float64"]).columns.tolist()
         numerical_features = [c for c in numerical_features if c not in exclude_cols]
-        
-        categorical_features = df.select_dtypes(
-            include=["object", "category"]
-        ).columns.tolist()
+
+        categorical_features = df.select_dtypes(include=["object", "category"]).columns.tolist()
         categorical_features = [c for c in categorical_features if c not in exclude_cols]
 
         return numerical_features, categorical_features
@@ -246,7 +237,7 @@ class DataLoader:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # loader = DataLoader("data/raw/Telco-Customer-Churn.csv")
     # df = loader.load_data()

@@ -7,7 +7,7 @@ Implements baseline machine learning models for churn prediction.
 
 import pandas as pd
 import numpy as np
-from typing import Dict, Optional, Tuple, Any
+from typing import Dict, Tuple, Any
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 class BaselineModels:
     """
     Train and evaluate baseline models for churn prediction.
-    
+
     Includes Logistic Regression, Decision Tree, and Random Forest.
     """
 
@@ -152,9 +152,7 @@ class BaselineModels:
             "probabilities": y_pred_proba,
             "classification_report": classification_report(y_val, y_pred),
             "confusion_matrix": confusion_matrix(y_val, y_pred),
-            "feature_importance": dict(
-                zip(X_train.columns, model.feature_importances_)
-            ),
+            "feature_importance": dict(zip(X_train.columns, model.feature_importances_)),
         }
 
         logger.info(f"Decision Tree - AUC: {metrics['roc_auc']:.4f}, F1: {metrics['f1']:.4f}")
@@ -214,9 +212,7 @@ class BaselineModels:
             "probabilities": y_pred_proba,
             "classification_report": classification_report(y_val, y_pred),
             "confusion_matrix": confusion_matrix(y_val, y_pred),
-            "feature_importance": dict(
-                zip(X_train.columns, model.feature_importances_)
-            ),
+            "feature_importance": dict(zip(X_train.columns, model.feature_importances_)),
         }
 
         logger.info(f"Random Forest - AUC: {metrics['roc_auc']:.4f}, F1: {metrics['f1']:.4f}")
@@ -358,7 +354,7 @@ class BaselineModels:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # baseline = BaselineModels()
     # baseline.train_all(X_train, y_train, X_val, y_val)

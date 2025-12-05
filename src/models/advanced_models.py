@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 class AdvancedModels:
     """
     Train and evaluate advanced gradient boosting models.
-    
+
     Includes XGBoost, LightGBM, and CatBoost implementations.
     """
 
@@ -112,9 +112,7 @@ class AdvancedModels:
             "probabilities": y_pred_proba,
             "classification_report": classification_report(y_val, y_pred),
             "confusion_matrix": confusion_matrix(y_val, y_pred),
-            "feature_importance": dict(
-                zip(X_train.columns, model.feature_importances_)
-            ),
+            "feature_importance": dict(zip(X_train.columns, model.feature_importances_)),
         }
 
         logger.info(f"XGBoost - AUC: {metrics['roc_auc']:.4f}, F1: {metrics['f1']:.4f}")
@@ -181,9 +179,7 @@ class AdvancedModels:
             "probabilities": y_pred_proba,
             "classification_report": classification_report(y_val, y_pred),
             "confusion_matrix": confusion_matrix(y_val, y_pred),
-            "feature_importance": dict(
-                zip(X_train.columns, model.feature_importances_)
-            ),
+            "feature_importance": dict(zip(X_train.columns, model.feature_importances_)),
         }
 
         logger.info(f"LightGBM - AUC: {metrics['roc_auc']:.4f}, F1: {metrics['f1']:.4f}")
@@ -252,9 +248,7 @@ class AdvancedModels:
             "probabilities": y_pred_proba,
             "classification_report": classification_report(y_val, y_pred),
             "confusion_matrix": confusion_matrix(y_val, y_pred),
-            "feature_importance": dict(
-                zip(X_train.columns, model.feature_importances_)
-            ),
+            "feature_importance": dict(zip(X_train.columns, model.feature_importances_)),
         }
 
         logger.info(f"CatBoost - AUC: {metrics['roc_auc']:.4f}, F1: {metrics['f1']:.4f}")
@@ -409,9 +403,7 @@ class AdvancedModels:
             Tuple of (model_name, model).
         """
         # Exclude ensemble for individual model comparison
-        individual_results = {
-            k: v for k, v in self.results.items() if k != "ensemble"
-        }
+        individual_results = {k: v for k, v in self.results.items() if k != "ensemble"}
 
         best_name = max(
             individual_results.keys(),
@@ -474,7 +466,7 @@ class AdvancedModels:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # advanced = AdvancedModels()
     # advanced.train_all(X_train, y_train, X_val, y_val)

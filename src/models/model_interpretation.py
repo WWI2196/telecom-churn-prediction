@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 class ModelInterpreter:
     """
     Model interpretation using SHAP values.
-    
+
     Provides global and local explanations for model predictions.
     """
 
@@ -62,9 +62,7 @@ class ModelInterpreter:
         elif model_type == "kernel":
             # Use a sample for kernel explainer (computationally expensive)
             background = shap.sample(self.X_train, 100)
-            self.explainer = shap.KernelExplainer(
-                self.model.predict_proba, background
-            )
+            self.explainer = shap.KernelExplainer(self.model.predict_proba, background)
         else:
             raise ValueError(f"Unknown model type: {model_type}")
 
@@ -353,9 +351,7 @@ class ModelInterpreter:
 
         report = {
             "top_features": top_features.to_dict("records"),
-            "mean_abs_shap": dict(
-                zip(self.feature_names, np.abs(self.shap_values).mean(axis=0))
-            ),
+            "mean_abs_shap": dict(zip(self.feature_names, np.abs(self.shap_values).mean(axis=0))),
         }
 
         logger.info("Interpretation report generated successfully")
@@ -365,7 +361,7 @@ class ModelInterpreter:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # interpreter = ModelInterpreter(model, X_train, list(X_train.columns))
     # interpreter.create_explainer("tree")

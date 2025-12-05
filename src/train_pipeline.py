@@ -5,7 +5,6 @@ Main Training Pipeline
 End-to-end training pipeline for customer churn prediction.
 """
 
-import os
 import sys
 import argparse
 import logging
@@ -21,9 +20,6 @@ project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
 import pandas as pd
-import numpy as np
-import yaml
-import joblib
 
 from src.utils.logger import setup_logger
 from src.utils.config import load_config, get_project_root
@@ -58,7 +54,7 @@ def load_and_clean_data(config: dict, logger: logging.Logger) -> pd.DataFrame:
 
     # Build paths from config
     raw_data_path = Path(config["paths"]["data"]["raw"]) / config["data"]["raw_file"]
-    
+
     # Load data
     data_loader = DataLoader(str(raw_data_path))
     df = data_loader.load_data()
@@ -66,7 +62,7 @@ def load_and_clean_data(config: dict, logger: logging.Logger) -> pd.DataFrame:
     # Log data info
     logger.info(f"Loaded data: {df.shape[0]} rows, {df.shape[1]} columns")
     quality = data_loader.check_data_quality()
-    missing_count = sum(quality['missing_values'].values()) if quality['missing_values'] else 0
+    missing_count = sum(quality["missing_values"].values()) if quality["missing_values"] else 0
     logger.info(f"Missing values: {missing_count}")
     logger.info(f"Duplicate rows: {quality.get('duplicate_rows', 0)}")
 
@@ -108,11 +104,22 @@ def perform_eda(
     # Define column types
     numerical_cols = ["tenure", "MonthlyCharges", "TotalCharges"]
     categorical_cols = [
-        "gender", "SeniorCitizen", "Partner", "Dependents",
-        "PhoneService", "MultipleLines", "InternetService",
-        "OnlineSecurity", "OnlineBackup", "DeviceProtection",
-        "TechSupport", "StreamingTV", "StreamingMovies",
-        "Contract", "PaperlessBilling", "PaymentMethod",
+        "gender",
+        "SeniorCitizen",
+        "Partner",
+        "Dependents",
+        "PhoneService",
+        "MultipleLines",
+        "InternetService",
+        "OnlineSecurity",
+        "OnlineBackup",
+        "DeviceProtection",
+        "TechSupport",
+        "StreamingTV",
+        "StreamingMovies",
+        "Contract",
+        "PaperlessBilling",
+        "PaymentMethod",
     ]
 
     target_col = config["data"]["target_column"]
@@ -167,7 +174,9 @@ def engineer_features(
     logger.info(f"Engineered features: {X_engineered.shape[1]}")
 
     # Combine back
-    df_engineered = pd.concat([X_engineered.reset_index(drop=True), y.reset_index(drop=True)], axis=1)
+    df_engineered = pd.concat(
+        [X_engineered.reset_index(drop=True), y.reset_index(drop=True)], axis=1
+    )
 
     return df_engineered
 
@@ -283,15 +292,16 @@ def train_advanced_models(
     if use_hpo:
         logger.info("Running hyperparameter optimization...")
         optimizer = HyperparameterOptimizer(
-            X_train, y_train,
+            X_train,
+            y_train,
             n_trials=config["optimization"]["n_trials"],
             cv_folds=config["optimization"]["cv_folds"],
             random_state=config["models"]["random_state"],
         )
-        best_params = optimizer.optimize_all()
+        optimizer.optimize_all()
         logger.info("Hyperparameter optimization complete.")
     else:
-        best_params = None
+        pass
 
     advanced = AdvancedModels(random_state=config["models"]["random_state"])
     advanced.train_all(X_train, y_train, X_val, y_val)
@@ -303,11 +313,8 @@ def train_advanced_models(
     # Combine models with their results
     combined_results = {}
     for model_name, result in advanced.results.items():
-        combined_results[model_name] = {
-            "model": advanced.models[model_name],
-            **result
-        }
-    
+        combined_results[model_name] = {"model": advanced.models[model_name], **result}
+
     return combined_results
 
 
@@ -360,7 +367,9 @@ def evaluate_and_select_best_model(
     figures_dir = Path(config["paths"]["reports"]["figures"])
     figures_dir.mkdir(parents=True, exist_ok=True)
     report = evaluator.generate_report(
-        y_test.values, y_pred, y_pred_proba,
+        y_test.values,
+        y_pred,
+        y_pred_proba,
         best_model_name,
         save_dir=str(figures_dir / "evaluation"),
     )
@@ -484,15 +493,17 @@ def generate_performance_report(
 
     for model_name, result in all_results.items():
         metrics = result.get("metrics", result)
-        comparison_data.append({
-            "Model": model_name,
-            "Accuracy": metrics.get("accuracy", 0),
-            "Precision": metrics.get("precision", 0),
-            "Recall": metrics.get("recall", 0),
-            "F1": metrics.get("f1_score", metrics.get("f1", 0)),
-            "ROC-AUC": metrics.get("roc_auc", 0),
-            "PR-AUC": metrics.get("pr_auc", 0),
-        })
+        comparison_data.append(
+            {
+                "Model": model_name,
+                "Accuracy": metrics.get("accuracy", 0),
+                "Precision": metrics.get("precision", 0),
+                "Recall": metrics.get("recall", 0),
+                "F1": metrics.get("f1_score", metrics.get("f1", 0)),
+                "ROC-AUC": metrics.get("roc_auc", 0),
+                "PR-AUC": metrics.get("pr_auc", 0),
+            }
+        )
 
         if "y_true" in result and "y_pred_proba" in result:
             model_results_for_viz[model_name] = {
@@ -565,18 +576,14 @@ def main(
         df_engineered = engineer_features(df, config, logger)
 
         # Step 4: Split data
-        X_train, X_val, X_test, y_train, y_val, y_test = split_data(
-            df_engineered, config, logger
-        )
+        X_train, X_val, X_test, y_train, y_val, y_test = split_data(df_engineered, config, logger)
 
         # Collect all results
         all_results = {}
 
         # Step 5: Train baseline models
         if not skip_baseline:
-            baseline_results = train_baseline_models(
-                X_train, y_train, X_val, y_val, config, logger
-            )
+            baseline_results = train_baseline_models(X_train, y_train, X_val, y_val, config, logger)
             all_results.update(baseline_results)
 
         # Step 6: Train advanced models
@@ -621,9 +628,7 @@ def main(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Customer Churn Prediction Training Pipeline"
-    )
+    parser = argparse.ArgumentParser(description="Customer Churn Prediction Training Pipeline")
     parser.add_argument(
         "--skip-eda",
         action="store_true",

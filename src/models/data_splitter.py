@@ -7,7 +7,7 @@ Handles train/validation/test splitting with stratification.
 
 import pandas as pd
 import numpy as np
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import logging
 
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 class DataSplitter:
     """
     Advanced data splitting strategies for churn prediction.
-    
+
     Supports stratified splitting to maintain class distribution
     across train, validation, and test sets.
     """
@@ -49,7 +49,7 @@ class DataSplitter:
         Perform stratified train/validation/test split.
 
         The split maintains the class distribution in all sets.
-        
+
         Args:
             X: Feature DataFrame.
             y: Target Series.
@@ -80,10 +80,16 @@ class DataSplitter:
 
         # Log split information
         logger.info("Stratified split completed:")
-        logger.info(f"  Training set: {X_train.shape[0]} samples ({X_train.shape[0]/len(X)*100:.1f}%)")
-        logger.info(f"  Validation set: {X_val.shape[0]} samples ({X_val.shape[0]/len(X)*100:.1f}%)")
-        logger.info(f"  Test set: {X_test.shape[0]} samples ({X_test.shape[0]/len(X)*100:.1f}%)")
-        
+        logger.info(
+            f"  Training set: {X_train.shape[0]} samples ({X_train.shape[0] / len(X) * 100:.1f}%)"
+        )
+        logger.info(
+            f"  Validation set: {X_val.shape[0]} samples ({X_val.shape[0] / len(X) * 100:.1f}%)"
+        )
+        logger.info(
+            f"  Test set: {X_test.shape[0]} samples ({X_test.shape[0] / len(X) * 100:.1f}%)"
+        )
+
         # Log class distribution
         logger.info(f"  Training churn rate: {y_train.mean():.3f}")
         logger.info(f"  Validation churn rate: {y_val.mean():.3f}")
@@ -223,17 +229,17 @@ def split_and_save(
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test with actual data
     # from src.data.data_loader import DataLoader
     # from src.data.data_cleaner import DataCleaner
-    # 
+    #
     # loader = DataLoader("data/raw/Telco-Customer-Churn.csv")
     # df = loader.load_data()
-    # 
+    #
     # cleaner = DataCleaner()
     # df_clean = cleaner.clean_data(df)
-    # 
+    #
     # splitter = DataSplitter()
     # X, y = splitter.prepare_data(df_clean)
     # X_train, X_val, X_test, y_train, y_val, y_test = splitter.stratified_split(X, y)

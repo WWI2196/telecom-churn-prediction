@@ -6,7 +6,6 @@ Select and save the best performing model.
 """
 
 import pandas as pd
-import numpy as np
 from typing import Dict, Any, Optional, Tuple
 import joblib
 import json
@@ -20,7 +19,7 @@ logger = logging.getLogger(__name__)
 class ModelSelector:
     """
     Select the best model based on comprehensive evaluation.
-    
+
     Provides methods to compare models and select the champion.
     """
 
@@ -139,7 +138,7 @@ class ModelSelector:
 
         # Determine model type and save accordingly
         model_type = type(self.best_model).__name__
-        
+
         if "CatBoost" in model_type:
             model_file = save_path / "best_model.cbm"
             self.best_model.save_model(str(model_file))
@@ -164,8 +163,7 @@ class ModelSelector:
                 metadata["metrics"] = results["metrics"]
             else:
                 metadata["metrics"] = {
-                    k: v for k, v in results.items()
-                    if isinstance(v, (int, float))
+                    k: v for k, v in results.items() if isinstance(v, (int, float))
                 }
 
             metadata_file = save_path / "best_model_metadata.json"
@@ -212,6 +210,7 @@ class ModelSelector:
 
         if model_type == "catboost":
             from catboost import CatBoostClassifier
+
             model = CatBoostClassifier()
             model.load_model(str(path))
         else:
@@ -240,7 +239,7 @@ class ModelSelector:
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
-    
+
     # Uncomment to test
     # selector = ModelSelector()
     # selector.add_model_results("XGBoost", xgb_model, xgb_results)
