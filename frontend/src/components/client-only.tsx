@@ -1,20 +1,24 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 interface ClientOnlyProps {
   children: React.ReactNode
   fallback?: React.ReactNode
 }
 
+// Subscribe function that does nothing (we never update)
+const subscribe = () => () => {}
+
 export function ClientOnly({ children, fallback = null }: ClientOnlyProps) {
-  const [hasMounted, setHasMounted] = useState(false)
+  // useSyncExternalStore properly handles SSR vs client rendering
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,  // Client: always true
+    () => false  // Server: always false
+  )
 
-  useEffect(() => {
-    setHasMounted(true)
-  }, [])
-
-  if (!hasMounted) {
+  if (!isClient) {
     return fallback
   }
 

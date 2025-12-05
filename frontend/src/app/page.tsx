@@ -9,7 +9,6 @@ import {
   TrendingUp,
   Activity,
   ArrowUpRight,
-  ArrowDownRight,
   UserSearch,
 } from "lucide-react"
 import {
@@ -65,13 +64,14 @@ const riskDistribution = [
 ]
 
 export default function Dashboard() {
-  const [predictions, setPredictions] = useState<PredictionHistory[]>([])
+  // Initialize with data from localStorage (will be empty array on SSR)
+  const [predictions, setPredictions] = useState<PredictionHistory[]>(() => {
+    if (typeof window === "undefined") return []
+    return getPredictionHistory()
+  })
 
   useEffect(() => {
-    // Load prediction history
-    setPredictions(getPredictionHistory())
-
-    // Listen for updates
+    // Listen for updates from other components
     const handleUpdate = () => {
       setPredictions(getPredictionHistory())
     }
