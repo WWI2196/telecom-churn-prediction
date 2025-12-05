@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# Global permissions for all jobs
+permissions:
+  contents: read
+  packages: write
+
 env:
   PYTHON_VERSION: "3.10"
   REGISTRY: ghcr.io
