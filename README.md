@@ -31,6 +31,17 @@ An end-to-end machine learning pipeline for predicting customer churn, built wit
 
 ---
 
+## Live Deployments
+
+| Service | URL | Description |
+|---------|-----|-------------|
+| **Frontend** | [churn-prediction-frontend.vercel.app](https://churn-prediction-frontend-wwi2196s-projects.vercel.app) | Next.js Dashboard |
+| **API** | [churn-prediction-api.run.app](https://churn-prediction-api-dgfxtmvh5a-uc.a.run.app) | FastAPI Prediction Service |
+| **API Docs** | [/docs](https://churn-prediction-api-dgfxtmvh5a-uc.a.run.app/docs) | Interactive Swagger UI |
+| **Health Check** | [/health](https://churn-prediction-api-dgfxtmvh5a-uc.a.run.app/health) | Service Health Status |
+
+---
+
 ## System Architecture
 
 ### High-Level Architecture
