@@ -119,50 +119,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-        with:
-          driver: docker
-
-      - name: Extract API metadata
+      - name: Set image tags
         id: meta-api
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}
-          tags: |
-            type=sha,prefix=
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-
-      - name: Extract Dashboard metadata
+        run: |
+          echo "tags=${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:latest" >> $GITHUB_OUTPUT
+      
+      - name: Set dashboard image tags
         id: meta-dashboard
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.DASHBOARD_IMAGE_NAME }}
-          tags: |
-            type=sha,prefix=
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+        run: |
+          echo "tags=${{ env.REGISTRY }}/${{ env.DASHBOARD_IMAGE_NAME }}:latest" >> $GITHUB_OUTPUT
 
       - name: Build API image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile.api
-          push: false
-          load: true
-          tags: ${{ steps.meta-api.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: |
+          docker build -t ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:latest \
+            -t ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ github.sha }} \
+            -f ./Dockerfile.api .
 
       - name: Build Dashboard image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile.streamlit
-          push: false
-          load: true
-          tags: ${{ steps.meta-dashboard.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: |
+          docker build -t ${{ env.REGISTRY }}/${{ env.DASHBOARD_IMAGE_NAME }}:latest \
+            -t ${{ env.REGISTRY }}/${{ env.DASHBOARD_IMAGE_NAME }}:${{ github.sha }} \
+            -f ./Dockerfile.streamlit .
 
       - name: Save API image
         run: |
