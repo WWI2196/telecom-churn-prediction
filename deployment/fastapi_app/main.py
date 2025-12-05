@@ -9,6 +9,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Optional, List, Dict, Any
+import time
 
 # Add project root to path
 project_root = Path(__file__).parent.parent.parent
@@ -19,7 +20,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 import uvicorn
 import joblib
 from catboost import CatBoostClassifier
@@ -32,6 +33,10 @@ from slowapi.errors import RateLimitExceeded
 # Initialize rate limiter
 limiter = Limiter(key_func=get_remote_address)
 
+# Security constants
+MAX_BATCH_SIZE = 100  # Maximum customers per batch request
+MAX_REQUEST_SIZE = 1024 * 1024  # 1MB max request size
+
 # Create FastAPI app
 app = FastAPI(
     title="Customer Churn Prediction API",
@@ -43,14 +48,37 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# Allowed origins for CORS (your frontend domains)
+ALLOWED_ORIGINS = [
+    "https://churn-prediction-frontend-wwi2196s-projects.vercel.app",
+    "https://churn-prediction-frontend.vercel.app",
+    "https://*.vercel.app",  # All Vercel preview deployments
+    "http://localhost:3000",  # Local development
+    "http://localhost:3001",
+    "http://localhost:3002",
+]
+
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
+
+
+# Security headers middleware
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["Content-Security-Policy"] = "default-src 'self'"
+    return response
+
 
 # Global model storage
 model = None
@@ -142,7 +170,16 @@ class PredictionResponse(BaseModel):
 class BatchPredictionRequest(BaseModel):
     """Batch prediction request."""
 
-    customers: List[CustomerData]
+    customers: List[CustomerData] = Field(..., max_length=MAX_BATCH_SIZE)
+    
+    @field_validator('customers')
+    @classmethod
+    def validate_batch_size(cls, v):
+        if len(v) > MAX_BATCH_SIZE:
+            raise ValueError(f'Maximum {MAX_BATCH_SIZE} customers per batch request')
+        if len(v) == 0:
+            raise ValueError('At least one customer required')
+        return v
 
 
 class BatchPredictionResponse(BaseModel):
