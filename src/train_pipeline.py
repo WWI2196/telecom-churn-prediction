@@ -259,7 +259,12 @@ def train_baseline_models(
     logger.info("\nBaseline Model Comparison:")
     logger.info(comparison.to_string())
 
-    return baseline.results
+    # Combine models with their results
+    combined_results = {}
+    for model_name, result in baseline.results.items():
+        combined_results[model_name] = {"model": baseline.models[model_name], **result}
+
+    return combined_results
 
 
 def train_advanced_models(
