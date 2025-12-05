@@ -86,4 +86,5 @@ htmlcov/
 # Docker
 .docker/
 
+scripts
 scripts/*.sh

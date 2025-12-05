@@ -46,8 +46,10 @@ class TestDataCleaner:
         cleaner = DataCleaner()
         df = cleaner.handle_missing_values(sample_df)
 
-        # Check TotalCharges conversion
-        assert df["TotalCharges"].isna().sum() == 1  # " " converted to NaN
+        # Check TotalCharges conversion - empty string should be filled with MonthlyCharges
+        # Row with " " (empty) had MonthlyCharges=75.0, so TotalCharges should be 75.0
+        assert df["TotalCharges"].isna().sum() == 0  # No NaN after handling
+        assert df["TotalCharges"].dtype == float  # Converted to numeric
 
     def test_convert_data_types(self, sample_df):
         """Test data type conversion."""
