@@ -48,10 +48,9 @@ class TestDataLoader:
         """Test data structure validation."""
         loader = DataLoader(sample_data)
         df = loader.load_data()
-        is_valid, message = loader.validate_data_structure()
+        is_valid = loader.validate_data_structure()
 
         assert isinstance(is_valid, bool)
-        assert isinstance(message, str)
 
     def test_get_data_info(self, sample_data):
         """Test getting data info."""
@@ -70,8 +69,8 @@ class TestDataLoader:
         quality = loader.check_data_quality()
 
         assert "missing_values" in quality
-        assert "duplicate_rows" in quality
-        assert "dtypes" in quality
+        assert "total_rows" in quality
+        assert "potential_issues" in quality
 
     def test_file_not_found(self):
         """Test handling of non-existent file."""

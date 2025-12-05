@@ -21,17 +21,6 @@ class TestDataSplitter:
     """Test suite for DataSplitter class."""
 
     @pytest.fixture
-    def config(self):
-        """Sample configuration."""
-        return {
-            "model": {
-                "test_size": 0.2,
-                "val_size": 0.2,
-                "random_state": 42,
-            }
-        }
-
-    @pytest.fixture
     def sample_data(self):
         """Create sample data for testing."""
         np.random.seed(42)
@@ -46,31 +35,32 @@ class TestDataSplitter:
 
         return X, y
 
-    def test_stratified_split(self, config, sample_data):
+    def test_stratified_split(self, sample_data):
         """Test stratified split."""
         X, y = sample_data
-        splitter = DataSplitter(config)
-        splits = splitter.stratified_split(X, y)
+        splitter = DataSplitter(test_size=0.2, val_size=0.2, random_state=42)
+        X_train, X_val, X_test, y_train, y_val, y_test = splitter.stratified_split(X, y)
 
-        assert "X_train" in splits
-        assert "X_val" in splits
-        assert "X_test" in splits
-        assert "y_train" in splits
-        assert "y_val" in splits
-        assert "y_test" in splits
+        # Check that all splits are returned
+        assert X_train is not None
+        assert X_val is not None
+        assert X_test is not None
+        assert y_train is not None
+        assert y_val is not None
+        assert y_test is not None
 
         # Check sizes
         total = len(X)
-        assert len(splits["X_train"]) + len(splits["X_val"]) + len(splits["X_test"]) == total
+        assert len(X_train) + len(X_val) + len(X_test) == total
 
-    def test_simple_split(self, config, sample_data):
+    def test_simple_split(self, sample_data):
         """Test simple split."""
         X, y = sample_data
-        splitter = DataSplitter(config)
-        splits = splitter.simple_split(X, y)
+        splitter = DataSplitter(test_size=0.2, val_size=0.2, random_state=42)
+        X_train, X_test, y_train, y_test = splitter.simple_split(X, y)
 
-        assert "X_train" in splits
-        assert "X_test" in splits
+        assert X_train is not None
+        assert X_test is not None
 
 
 class TestModelEvaluator:
