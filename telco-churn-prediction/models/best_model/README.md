@@ -1,14 +1,14 @@
-# 🏆 Best Model Directory
+#  Best Model Directory
 
 This directory contains the production-ready model selected for deployment. Currently, **Logistic Regression** is the best-performing model with the highest ROC-AUC score.
 
 ---
 
-## 📊 Current Best Model: Logistic Regression
+##  Current Best Model: Logistic Regression
 
 | Metric | Score |
 |--------|:-----:|
-| **ROC-AUC** | 0.8453 🥇 |
+| **ROC-AUC** | 0.8453  |
 | **Accuracy** | 0.7395 |
 | **Precision** | 0.5060 |
 | **Recall** | 0.7914 |
@@ -19,7 +19,7 @@ This directory contains the production-ready model selected for deployment. Curr
 
 ---
 
-## 📁 Files
+##  Files
 
 | File | Description |
 |------|-------------|
@@ -28,7 +28,7 @@ This directory contains the production-ready model selected for deployment. Curr
 
 ---
 
-## 🔧 Usage
+##  Usage
 
 ### Loading the Production Model
 ```python
@@ -67,7 +67,7 @@ churn_prediction_aggressive = (churn_probability >= threshold).astype(int)
 
 ---
 
-## 📋 Model Selection History
+##  Model Selection History
 
 | Version | Model | ROC-AUC | Selected Date | Reason |
 |---------|-------|:-------:|---------------|--------|
@@ -76,7 +76,7 @@ churn_prediction_aggressive = (churn_probability >= threshold).astype(int)
 
 ---
 
-## 🎯 Why This Model?
+##  Why This Model?
 
 ### Selection Criteria
 1. **Highest ROC-AUC (0.8453)**: Best overall discrimination
@@ -91,7 +91,7 @@ churn_prediction_aggressive = (churn_probability >= threshold).astype(int)
 
 ---
 
-## 🔄 Updating the Best Model
+##  Updating the Best Model
 
 When a better model is found:
 
@@ -121,15 +121,15 @@ update_best_model('new_model.pkl', metrics={'roc_auc': 0.86})
 
 ---
 
-## 📈 Model Monitoring
+##  Model Monitoring
 
 The production model is monitored for:
 
 | Metric | Alert Threshold | Current Status |
 |--------|-----------------|----------------|
-| ROC-AUC | < 0.75 | ✅ Healthy (0.8453) |
-| Recall | < 0.60 | ✅ Healthy (0.7914) |
-| Prediction Volume | < 10/hour | ✅ Monitoring |
-| Data Drift | KS > 0.3 | ✅ No drift |
+| ROC-AUC | < 0.75 |  Healthy (0.8453) |
+| Recall | < 0.60 |  Healthy (0.7914) |
+| Prediction Volume | < 10/hour |  Monitoring |
+| Data Drift | KS > 0.3 |  No drift |
 
 See `src/monitoring/` for drift detection and performance tracking.
