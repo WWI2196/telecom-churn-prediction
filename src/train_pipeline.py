@@ -251,7 +251,8 @@ def train_baseline_models(
     logger.info("Step 5: Training Baseline Models")
     logger.info("=" * 50)
 
-    baseline = BaselineModels(config)
+    random_state = config.get("models", {}).get("random_state", 42)
+    baseline = BaselineModels(random_state=random_state)
     baseline.train_all(X_train, y_train, X_val, y_val)
 
     comparison = baseline.compare_models()
