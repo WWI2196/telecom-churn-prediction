@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { savePrediction } from "@/lib/prediction-history"
+import { API_ENDPOINTS } from "@/lib/api"
 
 interface PredictionResult {
   customer_id: string
@@ -68,7 +69,7 @@ export default function PredictPage() {
     setResult(null)
 
     try {
-      const response = await fetch("http://localhost:8000/predict", {
+      const response = await fetch(API_ENDPOINTS.predict, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

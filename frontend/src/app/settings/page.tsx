@@ -21,6 +21,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Server, Database, Bell, Shield, RefreshCw } from "lucide-react"
+import { API_BASE_URL } from "@/lib/api"
 
 export default function SettingsPage() {
   return (
@@ -45,8 +46,8 @@ export default function SettingsPage() {
               <Label htmlFor="apiUrl">API URL</Label>
               <Input
                 id="apiUrl"
-                defaultValue="http://localhost:8000"
-                placeholder="http://localhost:8000"
+                defaultValue={API_BASE_URL}
+                placeholder={API_BASE_URL}
               />
             </div>
             <div className="space-y-2">
