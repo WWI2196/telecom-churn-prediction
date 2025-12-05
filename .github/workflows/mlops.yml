@@ -122,12 +122,18 @@ jobs:
 
       - name: Download dataset
         run: |
-          python -c "
-          import kagglehub
-          path = kagglehub.dataset_download('blastchar/telco-customer-churn')
-          import shutil
-          shutil.copy(path + '/WA_Fn-UseC_-Telco-Customer-Churn.csv', 'data/raw/Telco-Customer-Churn.csv')
-          " || echo "Using existing dataset"
+          mkdir -p data/raw
+          # Download Telco Customer Churn dataset from GitHub mirror
+          curl -L -o data/raw/Telco-Customer-Churn.csv \
+            "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
+          # Verify download
+          if [ -f "data/raw/Telco-Customer-Churn.csv" ]; then
+            echo "Dataset downloaded successfully"
+            head -5 data/raw/Telco-Customer-Churn.csv
+          else
+            echo "Failed to download dataset"
+            exit 1
+          fi
 
       - name: Train model
         run: |
