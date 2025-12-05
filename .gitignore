@@ -50,7 +50,7 @@ data/processed/*.parquet
 # Model artifacts
 models/baseline/*.pkl
 models/advanced/*.pkl
-models/best_model/*.pkl
+# models/best_model/*.pkl - tracked for deployment
 models/*.pkl
 *.joblib
 
