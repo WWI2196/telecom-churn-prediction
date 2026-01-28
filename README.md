@@ -1,5 +1,11 @@
 # Telco Customer Churn Prediction
 
+<div align="center">
+<img src="assets/churn_pred1.png" width="800" alt="Dashboard" />
+<br/><br/>
+
+</div>
+
 [![CI/CD Pipeline](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/ci.yml)
 [![MLOps Pipeline](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/mlops.yml/badge.svg)](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/mlops.yml)
 [![Frontend CI/CD](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/frontend.yml/badge.svg)](https://github.com/WWI2196/telecom-churn-prediction/actions/workflows/frontend.yml)
